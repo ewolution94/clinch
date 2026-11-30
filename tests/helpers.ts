@@ -88,7 +88,8 @@ function entry(spec: TeamSpec): RawEntry {
       stat("wins", spec.wins),
       stat("losses", spec.losses),
       stat("ties", ties),
-      stat("winPercent", played ? (spec.wins + ties / 2) / played : 0),
+      // ESPN sends it as a 32-bit float: 8-3 arrives as 0.72727275.
+      stat("winPercent", played ? Math.fround((spec.wins + ties / 2) / played) : 0),
       stat("playoffSeed", spec.seed),
       stat("pointsFor", 0),
       stat("pointsAgainst", 0),

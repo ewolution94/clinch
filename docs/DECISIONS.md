@@ -620,13 +620,33 @@ short. For what the app does and how it's built, see `README.md`.
   clinch labels. That is not the guessing this app refuses elsewhere: every
   number is arithmetic on a score already on the board. **But it cannot do
   tiebreakers**, which is the whole reason ESPN's `playoffSeed` is taken as
-  given in the first place. So the ranking rule is: sort by win percentage,
-  stable, over a list that arrives in seed order — teams that come out level
-  keep the order the real tiebreakers gave them, and only a genuine pass moves
-  anybody. Don't "improve" this into a tiebreaker implementation, and don't
-  drop the note the toggle shows while it is on; it is what makes showing the
-  table at all defensible. The switch only exists while something is being
-  played, so there is no dead control six days a week.
+  given in the first place. So the ranking rule is the NFL's seeding on win
+  percentage: each division's best record leads it, the four leaders take
+  seeds 1–4 by record, everyone else follows by record. Every sort is stable
+  over a list that arrives in seed order (divisions in division order), so
+  teams that come out level keep the order the real tiebreakers gave them, and
+  only a genuine pass moves anybody. Don't "improve" this into a tiebreaker
+  implementation, and don't drop the note the toggle shows while it is on; it
+  is what makes showing the table at all defensible. The switch only exists
+  while something is being played, so there is no dead control six days a
+  week.
+  - **⚠️ Never rank a conference by record alone.** Until 2026-11-30 the
+    projection did, and on 2026-11-29 (week 12) it broke the playoff picture:
+    Carolina led the NFC South at 5-5 below two 8-3 wild cards, so with any
+    game live Carolina fell out of the field and Detroit and Minnesota took
+    seeds 3 and 4. One game in progress anywhere was enough, because every
+    projection re-sorts the whole conference. The lockstep test below could
+    not see it: it hands the projection's own seeds to the server.
+    `tests/liveStandings.test.ts` now replays that week from the real
+    snapshot (Monday night live leaves ESPN's table alone; the whole week
+    played back live arrives at ESPN's table, labels included) and checks 200
+    simulated game days for the shape: one leader per division in 1–4, each
+    its division's best record, by record within 1–4 and within 5–16, the
+    bye and the wild card round following the seeds.
+  - **⚠️ Sort on the record, not on ESPN's `winPct`.** ESPN sends it as a
+    32-bit float (8-3 is 0.72727275, 7-4 is 0.6363636), while a team the
+    projection moves gets an exact one: two teams on the same record compare
+    unequal, and a level team jumps the queue, up at 8-3 and down at 7-4.
 - **The projection runs on the client, and that is a measurement.**
   `conferences` is **70 kB of a 75 kB snapshot** — so serving a second,
   adjusted copy would nearly double every SSE push, every 25 seconds, for
@@ -777,6 +797,12 @@ short. For what the app does and how it's built, see `README.md`.
   with no games left to play. `finishesAhead` already handled the settled case
   for clinching (both teams done, level, the seed decides); elimination now uses
   it too. Live-season behaviour is unchanged — it is a strict generalisation.
+- **⚠️ Out means both doors are shut: the wild card and the division.** Since
+  2026-11-30 a team is eliminated only when the 7 seed finishes ahead of it
+  *and* a division rival does. Seeds 1–4 go to the division winners whatever
+  their records, so in a division led at 7-8 a 6-9 team in week 16 is alive
+  however far ahead the wild cards are; the cut alone called it out. The rule
+  is in `derive.ts` and `liveStandings.ts` alike, pinned by the lockstep test.
 - **The season lives in the URL, not in settings.** `?season=2023`, preserved
   across every navigation by `useRoute`. It is a property of what you are
   looking at rather than a preference: a link to the 2023 table should open the
@@ -872,7 +898,7 @@ short. For what the app does and how it's built, see `README.md`.
 
 ### What has actually been verified
 
-**By the suite** (`npm test`, 174 tests, ~1s) — derivation, the bracket, the
+**By the suite** (`npm test`, 226 tests, ~2s) — derivation, the bracket, the
 listings parser and the four broadcast states, the calendar export, the season
 archive, week labelling and the settings guard. See the testing entry above for what it
 deliberately doesn't cover.

@@ -247,6 +247,36 @@ describe("a season still being played", () => {
     assert.equal(labels.CIN, "hunt", "level is not eliminated");
   });
 
+  it("keeps a team in while it can still win its division", () => {
+    // Week 16, and the South is led at 7-8 while the 7 seed is 10-5. The wild
+    // card is out of reach for all three behind Indianapolis, but the division
+    // goes to the best record in it, whatever that record is.
+    const afc = afcFrom([
+      { abbr: "DEN", wins: 13, losses: 2, seed: 1 },
+      { abbr: "NE", wins: 11, losses: 4, seed: 2 },
+      { abbr: "PIT", wins: 10, losses: 5, seed: 3 },
+      { abbr: "IND", wins: 7, losses: 8, seed: 4 },
+      { abbr: "LAC", wins: 11, losses: 4, seed: 5 },
+      { abbr: "BAL", wins: 10, losses: 5, seed: 6 },
+      { abbr: "BUF", wins: 10, losses: 5, seed: 7 },
+      { abbr: "KC", wins: 9, losses: 6, seed: 8 },
+      { abbr: "CIN", wins: 8, losses: 7, seed: 9 },
+      { abbr: "MIA", wins: 7, losses: 8, seed: 10 },
+      { abbr: "HOU", wins: 6, losses: 9, seed: 11 },
+      { abbr: "JAX", wins: 5, losses: 10, seed: 12 },
+      { abbr: "TEN", wins: 4, losses: 11, seed: 13 },
+    ]);
+    const labels = statuses(afc);
+
+    // Houston tops out at 8-9, past Indianapolis's floor of 7-10.
+    assert.notEqual(labels.HOU, "eliminated");
+    // Jacksonville tops out level with it, and level is not behind.
+    assert.notEqual(labels.JAX, "eliminated");
+    // Tennessee can catch nobody; Miami tops out at 9 behind New England's 11.
+    assert.equal(labels.TEN, "eliminated");
+    assert.equal(labels.MIA, "eliminated");
+  });
+
   it("ranks the chase by how far back it is", () => {
     const afc = afcFrom(midSeason);
     const labels = statuses(afc);

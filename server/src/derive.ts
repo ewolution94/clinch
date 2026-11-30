@@ -203,7 +203,8 @@ function buildTeam(
  * is therefore something that is already mathematically settled:
  *
  *  - eliminated     — even winning out leaves the team behind the current 7th
- *                     seed's record, and that seed can only improve on it.
+ *                     seed's record, and that seed can only improve on it,
+ *                     and behind a division rival's, so the division is shut too.
  *  - clinched       — losing out still leaves the team ahead of all nine teams
  *                     currently outside the cut, so at worst it finishes 7th.
  *
@@ -248,7 +249,15 @@ function applyPlayoffStatus(teams: TeamEntry[]): void {
      * the raw comparison its ceiling only equalled the cut's floor, so it read
      * as "on the bubble" in January. Nobody is on the bubble in January.
      */
-    if (finishesAhead(cut, team)) team.status = "eliminated";
+    /*
+     * And a team the 7 seed has out of reach can still win its division: seeds
+     * 1 to 4 go to the division winners whatever their records, so a division
+     * led at 7-8 is open to a 6-9 team in week 16 however far ahead the wild
+     * cards are. Out only when a division rival finishes ahead too.
+     */
+    const divisionRivals = teams.filter((t) => t.abbr !== team.abbr && t.division === team.division);
+    const outOfDivision = divisionRivals.some((t) => finishesAhead(t, team));
+    if (finishesAhead(cut, team) && outOfDivision) team.status = "eliminated";
     else if (team.gamesBack <= 1) team.status = "bubble";
     else if (team.gamesBack <= 3) team.status = "hunt";
     else team.status = "longshot";

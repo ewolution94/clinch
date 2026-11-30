@@ -21,10 +21,11 @@ import type {
  * **What it cannot do is tiebreakers.** Conference seeds come from ESPN with
  * the NFL's full chain already applied (head-to-head, common games, strength of
  * victory), and none of that can be recomputed from a snapshot. So the rule
- * here is: order by win percentage, and where two teams come out level, *keep
- * the order they already had* — which is the order those tiebreakers produced.
- * A team only ever moves past another when its record genuinely passes it.
- * Teams that finish level may really settle the other way, and the UI says so.
+ * here is the NFL's seeding (the four division leaders first, then everyone
+ * else) on win percentage, and where two teams come out level, *keep the order
+ * they already had*, which is the order those tiebreakers produced. A team
+ * only ever moves past another when its record genuinely passes it. Teams that
+ * finish level may really settle the other way, and the UI says so.
  *
  * It runs on the client, not the server, for one measured reason: `conferences`
  * is 70 kB of a 75 kB snapshot, so shipping a second adjusted copy would nearly
@@ -177,11 +178,65 @@ function applyStatus(teams: TeamEntry[]): void {
       continue;
     }
 
-    if (finishesAhead(cut, team)) team.status = "eliminated";
+    // Out only when neither door is open: the wild card and the division.
+    const divisionRivals = teams.filter((t) => t.abbr !== team.abbr && t.division === team.division);
+    const outOfDivision = divisionRivals.some((t) => finishesAhead(t, team));
+    if (finishesAhead(cut, team) && outOfDivision) team.status = "eliminated";
     else if (team.gamesBack <= 1) team.status = "bubble";
     else if (team.gamesBack <= 3) team.status = "hunt";
     else team.status = "longshot";
   }
+}
+
+/**
+ * Win percentage worked out from the record, never ESPN's `winPct`: that one
+ * is a 32-bit float (8-3 arrives as 0.72727275), so set against a percentage
+ * worked out here it parts two teams on the same record, one way at 8-3 and
+ * the other at 7-4 (0.6363636), and a level team jumps the queue.
+ */
+function percentage(team: TeamEntry): number {
+  return team.gamesPlayed > 0 ? points(team) / team.gamesPlayed : 0;
+}
+
+/**
+ * Best record first. `Array.prototype.sort` is stable, so teams that come out
+ * level keep the order they arrived in, which is the order ESPN's tiebreakers
+ * gave them: only a team whose record genuinely passed another's moves.
+ */
+function byRecord(teams: TeamEntry[]): TeamEntry[] {
+  return [...teams].sort((a, b) => percentage(b) - percentage(a));
+}
+
+/**
+ * The NFL's seeding, on the projected records: the four division leaders take
+ * seeds 1 to 4 whatever their records, by record among themselves, and everyone
+ * else follows them by record, so seeds 5 to 7 are the wild cards.
+ *
+ * Ranking the whole conference by record alone, as this did until 2026-11-30,
+ * holds only while every leader has a better record than every wild card. On
+ * week 12 of 2026 Carolina led the NFC South at 5-5 behind two 8-3 wild cards,
+ * and the moment one game was live the projection dropped Carolina out of the
+ * field and seeded Detroit and Minnesota 3 and 4.
+ *
+ * A division's leader is its best record, and a team level with the leader
+ * stays behind it, as the division's tiebreakers left it. `projected` arrives
+ * in the old seed order.
+ */
+function seedConference(projected: TeamEntry[], divisions: DivisionView[]): TeamEntry[] {
+  const byAbbr = new Map(projected.map((t) => [t.abbr, t]));
+  const leaders = new Set<string>();
+  for (const division of divisions) {
+    const teams = [...division.teams]
+      .sort((a, b) => a.divisionRank - b.divisionRank)
+      .map((t) => byAbbr.get(t.abbr))
+      .filter((t): t is TeamEntry => t !== undefined);
+    const leader = byRecord(teams)[0];
+    if (leader) leaders.add(leader.abbr);
+  }
+  return [
+    ...byRecord(projected.filter((t) => leaders.has(t.abbr))),
+    ...byRecord(projected.filter((t) => !leaders.has(t.abbr))),
+  ];
 }
 
 /** True when any game in this list is being played right now. */
@@ -199,18 +254,14 @@ export function applyLiveResults(
   if (live.size === 0) return conferences;
 
   return conferences.map((conference) => {
-    const projected = conference.seeds.map((team) => {
-      const update = live.get(team.abbr);
-      return update ? project(team, update) : { ...team };
-    });
+    const projected = [...conference.seeds]
+      .sort((a, b) => a.seed - b.seed)
+      .map((team) => {
+        const update = live.get(team.abbr);
+        return update ? project(team, update) : { ...team };
+      });
 
-    /*
-     * Order by win percentage, and let a tie keep the order it already had.
-     * The input is in seed order, and `Array.prototype.sort` is stable, so
-     * teams that come out level stay as ESPN's tiebreakers left them — the
-     * only movement is a team whose record genuinely passed another's.
-     */
-    const ranked = [...projected].sort((a, b) => b.winPct - a.winPct);
+    const ranked = seedConference(projected, conference.divisions);
     ranked.forEach((team, i) => {
       team.seed = i + 1;
     });
