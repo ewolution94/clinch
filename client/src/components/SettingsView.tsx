@@ -228,6 +228,11 @@ export function SettingsView({ conferences }: SettingsViewProps) {
             ]}
           />
         </Row>
+
+        {/* Bugs and ideas, to Dashboard; shows nothing until /_f.js has defined it. */}
+        <div className="feedback border-t border-line-soft py-3.5">
+          <ewo-feedback></ewo-feedback>
+        </div>
       </div>
     </section>
   );

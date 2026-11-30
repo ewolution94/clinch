@@ -62,6 +62,10 @@ jobs:
           curl -sf http://127.0.0.1:4691/ | grep -F '<script type="application/json" id="ewo-config">{"lang":"en","theme":"dark","motion":"system"}</script>' >/dev/null
           curl -sf http://127.0.0.1:4691/week/5 | grep -F 'id="ewo-config"' >/dev/null
           curl -sf http://127.0.0.1:4691/ewo.config.json | grep -F '"app": "clinch"' >/dev/null
+          # The feedback forwarder: without Dashboard an empty script, and a report has nowhere to go.
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:4691/_f.js)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' --data '{}' http://127.0.0.1:4691/_f)" = 503
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST --data 'x' http://127.0.0.1:4691/_f)" = 415
 
       # The server against a stand-in for Dashboard's apps' port: it takes the manifest, and a
       # theme and language set for Clinch, with the family's motion, reach the page.

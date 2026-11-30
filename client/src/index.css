@@ -692,3 +692,8 @@
   transition-duration: 0.01ms !important;
 }
 
+
+/* The feedback button in Settings: hidden until Dashboard's /_f.js has defined <ewo-feedback>. */
+.feedback:has(ewo-feedback:not(:defined)) {
+  display: none;
+}

@@ -249,6 +249,9 @@ self.addEventListener("fetch", (event) => {
   // The event stream, and the two calendar routes, are passed straight through.
   if (url.pathname.startsWith("/api/stream")) return;
 
+  // The feedback button's script comes from Dashboard and changes with it: never from the cache.
+  if (url.pathname === "/_f.js" || url.pathname === "/_f") return;
+
   if (request.mode === "navigate") {
     // Every route is served the same document, so one cached entry answers all
     // of them — including a `?game=` link, which would otherwise put a copy of

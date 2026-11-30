@@ -5,6 +5,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { config } from "./config.js";
 import { createCensus } from "./census.js";
+import { createFeedback } from "./feedback.js";
 import { describeError } from "./describeError.js";
 import { gameEvent, googleCalendarPage, toIcs, type GameEvent } from "./calendar.js";
 import type { Request } from "express";
@@ -30,6 +31,14 @@ app.disable("x-powered-by");
 const census = createCensus({ target: config.census, site: "clinch" });
 app.use((req, res, next) => {
   census(req, res).then((handled) => {
+    if (!handled) next();
+  }, next);
+});
+
+// The feedback button's script and its reports go to Dashboard (feedback.ts), likewise first.
+const feedback = createFeedback({ target: config.dashboard, site: "clinch" });
+app.use((req, res, next) => {
+  feedback(req, res).then((handled) => {
     if (!handled) next();
   }, next);
 });

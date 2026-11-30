@@ -290,7 +290,7 @@ and counts nothing.
 | `CLINCH_OUTLETS`           | `RTL,RTL+`| Which outlets count as watchable — also `Nitro`, `Sky`.      |
 | `CLINCH_ARCHIVE_SEASONS`   | `2021…2025` | Finished seasons offered in the season picker.            |
 | `CLINCH_CENSUS`            | *(off)*   | Census's ingest origin for visit counts, `http://census:4901` on the NAS. |
-| `DASHBOARD_URL`            | *(off)*   | Dashboard's apps' port, `http://dashboard:8081` on the NAS: the theme, language and motion a device that hasn't picked starts from (one set for Clinch; the family's motion). Off or down: the built-in ones, as before. |
+| `DASHBOARD_URL`            | *(off)*   | Dashboard's apps' port, `http://dashboard:8081` on the NAS, also where the feedback button's reports go (`server/src/feedback.ts` forwards `/_f.js` and `/_f`): the theme, language and motion a device that hasn't picked starts from (one set for Clinch; the family's motion). Off or down: the built-in ones, as before. |
 
 ## Where the data comes from
 
@@ -506,6 +506,7 @@ clinch/
 ├── server/src/
 │   ├── config.ts           env vars
 │   ├── census.ts           forwards /_e.js and /_e to Census (visit counts)
+│   ├── feedback.ts         forwards /_f.js and /_f to Dashboard (the feedback button)
 │   ├── espn.ts             upstream client + response normalisation
 │   ├── broadcast.ts        German TV listings: fetch + parse
 │   ├── broadcastStore.ts   listings cache, matched onto the week's games
