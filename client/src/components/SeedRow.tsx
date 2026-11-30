@@ -13,6 +13,22 @@ interface SeedRowProps {
   chasing?: boolean;
 }
 
+/**
+ * Games back, with the point set close. In a monospaced face the point takes a
+ * whole figure's width, so "2.5" read as three spaced-out characters.
+ */
+function GamesBack({ value }: { value: number }) {
+  const [whole, half] = formatGames(value).split(".");
+  if (half === undefined) return <>{whole}</>;
+  return (
+    <>
+      {whole}
+      <span className="-mx-[0.16em]">.</span>
+      {half}
+    </>
+  );
+}
+
 export const SeedRow = memo(function SeedRow({
   team,
   chasing = false,
@@ -52,10 +68,10 @@ export const SeedRow = memo(function SeedRow({
         }}
       >
         <span
-          className="mono-tabular text-[23px] leading-none font-bold sm:text-[26px]"
+          className="mono-tabular text-[23px] leading-none font-bold tracking-[-0.04em] sm:text-[26px]"
           style={{ color: tier }}
         >
-          {chasing ? formatGames(team.gamesBack) : team.seed}
+          {chasing ? <GamesBack value={team.gamesBack} /> : team.seed}
         </span>
         <span className="font-mono text-[11px] tracking-[0.12em] text-mist">
           {chasing ? (team.gamesBack === 0 ? "LEVEL" : "BACK") : "SEED"}
