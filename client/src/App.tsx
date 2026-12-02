@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { FieldBackdrop } from "./components/FieldBackdrop";
 import { Header } from "./components/Header";
 import { ConferenceStandings } from "./components/ConferenceStandings";
@@ -155,7 +156,20 @@ function Clinch() {
 
   const onConference = useCallback(
     (next: ConferenceId) => {
-      setConference(next);
+      /*
+       * Hold the page where it is. The standings' cards are size containers
+       * (`@container`), and WebKit lays a freshly inserted container out once
+       * without its content: for that moment the page is a conference shorter,
+       * Safari clamps the scroll position to fit, and it stays clamped when the
+       * cards arrive. Scrolled down to the divisions, a tap on NFC threw the
+       * reader most of the way back to the top (494 to 286 px at 393 wide).
+       * Chrome never does it, and the playoff picture has no containers. The
+       * swap is committed here and then, before anything is painted, the page
+       * is put back; the cards still remount, so they rise in as they did.
+       */
+      const top = window.scrollY;
+      flushSync(() => setConference(next));
+      window.scrollTo({ top, behavior: "instant" as ScrollBehavior });
       if (settings.conference === "last") update({ lastConference: next });
     },
     [settings.conference, update],

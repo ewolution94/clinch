@@ -65,6 +65,18 @@ short. For what the app does and how it's built, see `README.md`.
 - **The conference switch is not global navigation.** It lives above the
   conference block it controls. It used to sit in the sticky bar, where it cost
   116px of a 390px row and left no room for a fourth tab.
+  - **⚠️ The switch holds the scroll position itself (`onConference` in
+    `App.tsx`).** The standings' conference block and division cards are size
+    containers (`@container`), and WebKit lays a freshly inserted container out
+    once without its content. For that moment the page is a conference shorter,
+    Safari clamps the scroll position, and it stays clamped when the cards
+    arrive. On an iPhone, scrolled down to the divisions, a tap on NFC threw
+    the page most of the way back up. It went 494 → 286 px in Playwright WebKit,
+    and 494 → 494 with every `container-type` turned off. Chrome never did it, and
+    the playoff picture has no containers. So the swap is committed with
+    `flushSync` and the old `scrollY` goes back before the paint. Don't turn it
+    into a plain `setConference`, and don't "fix" it by keeping the cards
+    mounted: the cards remounting is what makes them rise in. (2026-12-02)
 - **The bracket's connectors are arithmetic, not measurement.** Round columns
   spread their matches with `flex-1`, so match *i* is always at (i + 0.5) / n of
   the column height — identical in every column at every size. That's why the
