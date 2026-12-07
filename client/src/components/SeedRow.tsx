@@ -102,7 +102,7 @@ export const SeedRow = memo(function SeedRow({
         </div>
 
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <span className="mono-tabular text-[18.5px] leading-none font-bold text-paper">
+          <span className="mono-tabular text-[18.5px] leading-none font-bold whitespace-nowrap text-paper">
             {team.record}
           </span>
           <FormDots form={team.form} />

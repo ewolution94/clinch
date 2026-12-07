@@ -41,7 +41,7 @@ function TopSeed({
         <span className="mt-1 truncate font-display text-[18.5px] font-bold tracking-tight text-paper sm:text-[21px]">
           {team.name}
         </span>
-        <span className="mono-tabular mt-1 text-[14px] text-mist">
+        <span className="mono-tabular mt-1 text-[14px] whitespace-nowrap text-mist">
           {team.record} · {team.streak}
         </span>
       </div>

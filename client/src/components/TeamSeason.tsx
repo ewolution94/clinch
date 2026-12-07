@@ -260,7 +260,7 @@ export function TeamSeason({
               {team.location} {team.name}
             </h2>
             <span className="mono-tabular text-[12px] tracking-[0.16em] text-mist">
-              {record}
+              <span className="whitespace-nowrap">{record}</span>
               {schedule?.byeWeek != null && (
                 <>
                   {" · "}

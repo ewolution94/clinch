@@ -133,7 +133,7 @@ function Side({
       </span>
       <span
         className={clsx(
-          "mono-tabular shrink-0",
+          "mono-tabular shrink-0 whitespace-nowrap",
           large ? "text-[14.5px]" : "text-[14px]",
           score !== null ? "font-bold" : "opacity-70",
         )}
@@ -261,7 +261,7 @@ export function ByeCard({
             {team.name}
           </span>
         </span>
-        <span className="mono-tabular shrink-0 text-[13px] text-mist">
+        <span className="mono-tabular shrink-0 text-[13px] whitespace-nowrap text-mist">
           {team.record}
         </span>
       </div>

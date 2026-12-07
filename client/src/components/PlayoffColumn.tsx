@@ -100,7 +100,7 @@ export const PlayoffColumn = memo(function PlayoffColumn({
                 <span className="mono-tabular text-[13px] font-semibold text-fog">
                   {team.abbr}
                 </span>
-                <span className="mono-tabular text-[13px] text-mist">
+                <span className="mono-tabular text-[13px] whitespace-nowrap text-mist">
                   {team.record}
                 </span>
               </span>

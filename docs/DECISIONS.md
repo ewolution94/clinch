@@ -175,6 +175,16 @@ short. For what the app does and how it's built, see `README.md`.
   *artwork* — a light disc is the only ground all 32 marks clear 3:1 on. It is
   written with literal hexes for that reason. Inverting it on light brings back
   the invisible Giants.
+- **⚠️ A record never breaks onto two lines.** Every hyphen in "7-4-1" is a
+  place the browser may break, and the standings' record column was a fixed
+  52px: five characters at 16.5px measure 49.5px, so "7-4-1" fitted with 2.5px
+  to spare, and "10-1-1" broke. Live scores make six-character records
+  common, because a level game counts as a tie while it's on (10-1 becomes
+  10-1-1). Every span that shows a record carries `whitespace-nowrap`. The
+  standings' record columns are `min-w-*`, not `w-*`, so a longer record
+  widens its column to the left. Checked with every record on the page set to
+  "10-6-1" at 320 and 390px, in Chrome and Playwright WebKit: no breaks and
+  no overflowing rows. (2026-12-07)
 - **⚠️ A keyframe must never restate an element's resting transform.** Tailwind
   v4 centres with the *individual* `translate` property (`translate: 0 -50%`),
   and CSS applies `translate` and `transform` independently — so a keyframe whose

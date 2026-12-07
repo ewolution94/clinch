@@ -103,7 +103,7 @@ function GameRow({
           </span>
           {abbr === favourite && <FavouriteStar accent={team?.accent} />}
         </span>
-        <span className="mono-tabular text-[12px] text-mist">
+        <span className="mono-tabular text-[12px] whitespace-nowrap text-mist">
           {team?.record ? `${abbr} · ${team.record}` : abbr}
         </span>
       </span>

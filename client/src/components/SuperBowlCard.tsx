@@ -83,7 +83,7 @@ function Contender({
             <FavouriteStar accent={team.accent} size={13} />
           )}
         </span>
-        <span className="mono-tabular text-[13px] text-fog opacity-80">
+        <span className="mono-tabular text-[13px] whitespace-nowrap text-fog opacity-80">
           {score !== null ? `${score} pts` : team.record}
         </span>
       </span>

@@ -199,7 +199,7 @@ function Header({ detail }: { detail: GameDetail }) {
           {team.name}
         </span>
         {team.record && (
-          <span className="mono-tabular text-[13px] text-mist">
+          <span className="mono-tabular text-[13px] whitespace-nowrap text-mist">
             {team.record}
           </span>
         )}

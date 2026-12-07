@@ -122,14 +122,14 @@ export const TeamRow = memo(function TeamRow({
 
         {/* Win percentage is redundant next to a 17-game record, so it lives in
             the drawer; these two only appear once the card is genuinely wide. */}
-        <span className="mono-tabular relative hidden w-14 shrink-0 text-right text-[14.5px] text-mist @xl/card:block">
+        <span className="mono-tabular relative hidden min-w-14 shrink-0 text-right text-[14.5px] whitespace-nowrap text-mist @xl/card:block">
           {team.conferenceRecord}
         </span>
-        <span className="mono-tabular relative hidden w-14 shrink-0 text-right text-[14.5px] text-mist @xl/card:block">
+        <span className="mono-tabular relative hidden min-w-14 shrink-0 text-right text-[14.5px] whitespace-nowrap text-mist @xl/card:block">
           {team.divisionRecord}
         </span>
 
-        <span className="mono-tabular relative w-[52px] shrink-0 text-right text-[16.5px] font-bold text-paper">
+        <span className="mono-tabular relative min-w-[52px] shrink-0 text-right text-[16.5px] font-bold whitespace-nowrap text-paper">
           {team.record}
         </span>
 
@@ -241,7 +241,7 @@ function Detail({ label, value }: { label: string; value: string }) {
       <span className="font-mono text-[12px] tracking-[0.16em] text-mist">
         {label.toUpperCase()}
       </span>
-      <span className="mono-tabular text-[14.5px] text-fog">{value}</span>
+      <span className="mono-tabular text-[14.5px] whitespace-nowrap text-fog">{value}</span>
     </div>
   );
 }
