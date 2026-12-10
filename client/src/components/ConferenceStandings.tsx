@@ -40,7 +40,10 @@ export const ConferenceStandings = memo(function ConferenceStandings({
         </div>
       </header>
 
-      <div className="grid grid-cols-1 gap-3 @3xl:grid-cols-2">
+      {/* `items-start`: a card is as tall as its own rows. Stretched (the
+          grid's default), the card beside an opened row grew with it and its
+          bottom edge moved down over nothing. */}
+      <div className="grid grid-cols-1 items-start gap-3 @3xl:grid-cols-2">
         {conference.divisions.map((division) => (
           <DivisionCard key={division.id} division={division} />
         ))}
