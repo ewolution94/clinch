@@ -99,7 +99,12 @@ export const TeamRow = memo(function TeamRow({
           </span>
         )}
 
-        <span className="relative transition-transform duration-200 group-hover:scale-110">
+        {/* A flex box with the chip centred in it, not a plain span: a plain
+            one set the chip on a line of text, and the descender room under it
+            made the box 37px tall for a 30px chip, so the logo rode 3.5px above
+            the row's middle. The 37px stays, because it is the height the rows
+            have always had (61px). */}
+        <span className="relative flex h-[37px] shrink-0 items-center transition-transform duration-200 group-hover:scale-110">
           <TeamLogo abbr={team.abbr} size={30} accent={team.accent} />
         </span>
 
