@@ -1,7 +1,8 @@
 import { clsx } from "clsx";
 import { SelectField } from "./SelectField";
-import { OPTIONAL_TABS, landingTab, type OptionalTab } from "../lib/tabs";
+import { landingTab, orderTabs, type OptionalTab } from "../lib/tabs";
 import { useSettings, useStrings } from "../lib/useSettings";
+import "../../vendor/ewo/elements/reorder.js";
 import "../../vendor/ewo/elements/switch.js";
 // The ewo-* elements' JSX typing.
 import type {} from "../../vendor/ewo/elements/react";
@@ -112,8 +113,8 @@ export function SettingsView({ conferences }: SettingsViewProps) {
     bracket: t.routeBracket,
     stats: t.routeStats,
   };
-  const { hiddenTabs } = settings;
-  const kept = OPTIONAL_TABS.filter((tab) => !hiddenTabs.includes(tab));
+  const { hiddenTabs, tabOrder } = settings;
+  const kept = tabOrder.filter((tab) => !hiddenTabs.includes(tab));
   const showTab = (tab: OptionalTab, on: boolean) =>
     set(
       "hiddenTabs",
@@ -217,22 +218,34 @@ export function SettingsView({ conferences }: SettingsViewProps) {
           <div className="mt-0.5 font-display text-[12.5px] leading-snug text-mist">
             {t.tabsHint}
           </div>
-          <div className="mt-1.5 grid sm:grid-cols-2 sm:gap-x-8">
-            {OPTIONAL_TABS.map((tab) => (
-              <ewo-switch
+          <ewo-reorder
+            label={t.tabs}
+            className="tab-order mt-1.5 font-display"
+            onchange={(event) => {
+              // The switches in the rows fire a `change` of their own through here.
+              if (event.target !== event.currentTarget) return;
+              set("tabOrder", orderTabs(event.detail.order));
+            }}
+          >
+            {tabOrder.map((tab) => (
+              <div
                 key={tab}
-                row
-                tone="accent"
-                checked={kept.includes(tab)}
-                // The bar keeps at least one view beside Settings.
-                disabled={kept.length === 1 && kept[0] === tab}
-                onchange={(event) => showTab(tab, event.detail.checked)}
-                className="py-2 font-display"
+                data-key={tab}
+                data-label={tabNames[tab]}
+                className="flex items-center justify-between gap-4 text-[14px] text-paper"
               >
-                {tabNames[tab]}
-              </ewo-switch>
+                <span>{tabNames[tab]}</span>
+                <ewo-switch
+                  aria-label={tabNames[tab]}
+                  tone="accent"
+                  checked={kept.includes(tab)}
+                  // The bar keeps at least one view beside Settings.
+                  disabled={kept.length === 1 && kept[0] === tab}
+                  onchange={(event) => showTab(tab, event.detail.checked)}
+                />
+              </div>
             ))}
-          </div>
+          </ewo-reorder>
         </div>
 
         <Row label={t.opensOn} hint={t.opensOnHint}>
@@ -241,7 +254,7 @@ export function SettingsView({ conferences }: SettingsViewProps) {
             value={
               settings.landing === "last"
                 ? "last"
-                : landingTab(settings.landing, hiddenTabs)
+                : landingTab(settings.landing, tabOrder, hiddenTabs)
             }
             onChange={(e) => set("landing", e.target.value as Landing)}
             wrapperClassName="w-full sm:inline-block sm:w-auto"

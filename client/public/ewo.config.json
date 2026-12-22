@@ -5,5 +5,43 @@
     "lang": { "family": true, "default": "en" },
     "theme": { "family": true, "default": "dark" },
     "motion": { "family": true }
-  }
+  },
+  "notices": [
+    {
+      "note": "Drag your tabs into any order you like, in Settings.",
+      "title": { "en": "Your tabs, your order", "de": "Deine Reiter, deine Reihenfolge" },
+      "body": { "de": "In den Einstellungen ziehst du deine Reiter in die Reihenfolge, die dir gefällt." },
+      "href": "/settings"
+    },
+    {
+      "note": "You can choose which tabs you see, in Settings.",
+      "title": { "en": "Choose your tabs", "de": "Wähle deine Reiter" },
+      "body": { "de": "In den Einstellungen wählst du, welche Reiter du siehst." },
+      "href": "/settings"
+    },
+    {
+      "note": "A new Stats tab shows the league's leaders, ranks all 32 teams and tells the season in eight numbers.",
+      "title": { "en": "New: the Stats tab", "de": "Neu: Statistiken" },
+      "body": { "de": "Der neue Reiter Statistiken zeigt die Besten der Liga, vergleicht alle 32 Teams und erzählt die Saison in acht Zahlen." },
+      "href": "/stats"
+    },
+    {
+      "note": "Opening a team's row in the standings no longer stretches the division card next to it.",
+      "title": { "en": "Calmer standings", "de": "Ruhigere Tabelle" },
+      "body": { "de": "Öffnest du ein Team in der Tabelle, wächst die Karte daneben nicht mehr mit." },
+      "href": "/"
+    },
+    {
+      "note": "Switching between AFC and NFC in the standings keeps your place on the page instead of jumping back up.",
+      "title": { "en": "AFC and NFC without the jump", "de": "AFC und NFC ohne Sprung" },
+      "body": { "de": "Beim Wechsel zwischen AFC und NFC bleibst du in der Tabelle an deiner Stelle, statt nach oben zu springen." },
+      "href": "/"
+    },
+    {
+      "note": "With live scores applied, the four division leaders keep seeds 1 to 4 and the wild cards follow.",
+      "title": { "en": "Live playoff picture", "de": "Playoffs mit Live-Ständen" },
+      "body": { "de": "Mit eingerechneten Live-Ständen behalten die vier Division-Ersten die Plätze 1 bis 4, danach folgen die Wild Cards." },
+      "href": "/playoffs"
+    }
+  ]
 }

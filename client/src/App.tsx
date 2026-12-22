@@ -155,6 +155,7 @@ function Clinch() {
       settings.landing === "last" ? settings.lastRoute : settings.landing;
     const target = landingTab(
       wanted === null || wanted === "last" ? "standings" : wanted,
+      settings.tabOrder,
       settings.hiddenTabs,
     );
     if (target !== "standings") navigate(target);

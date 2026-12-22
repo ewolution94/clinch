@@ -89,8 +89,8 @@ export function Header({
   refreshing,
 }: HeaderProps) {
   const t = useStrings();
-  const { hiddenTabs } = useSettings().settings;
-  const tabs = visibleTabs(hiddenTabs, route);
+  const { hiddenTabs, tabOrder } = useSettings().settings;
+  const tabs = visibleTabs(tabOrder, hiddenTabs, route);
   const nav = useRef<HTMLElement>(null);
   const edges = useOverflowEdges(nav);
   // Wide enough that the chevron sitting in it has properly faded labels to

@@ -901,6 +901,10 @@ short. For what the app does and how it's built, see `README.md`.
   can't be hidden, nor the last view. Hiding isn't removing: the URL still
   opens, and the tab shows while its page does. "Opens on" keeps the reader's
   pick and only works around it while that tab is hidden.
+- **And their order (2026-12-22)**: `tabOrder`, on Folio's `<ewo-reorder>`, dragged by the grip so the
+  page still scrolls under a finger. The full order is stored, hidden tabs included, so one switched
+  back on returns to its place. A view added later goes behind the one it usually follows
+  (`orderTabs`).
 
 - **Update notices come from Dashboard (2026-12-22), and Clinch is the pilot.**
   A banner or dialog shown once after a bigger update; Eric decides per update
@@ -911,6 +915,10 @@ short. For what the app does and how it's built, see `README.md`.
   **⚠️ `/_f.js` is loaded with a number that changes every five minutes.**
   Cloudflare sends every `.js` with a four-hour browser cache, whatever the
   server says, so a notice would have reached a returning reader hours late.
+  **A commit with a `Release-note:` adds a draft for it** to the top of `notices` in
+  `client/public/ewo.config.json`: the note word for word, a title of a few words and the text in
+  German, and the page the button opens. Dashboard fills its form with it; `tests/family.test.ts`
+  checks the limits. Drop the oldest when there are more than 20.
 
 ## Process notes
 

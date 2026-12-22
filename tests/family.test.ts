@@ -13,6 +13,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { checkManifest, resolve } from "../client/vendor/ewo/elements/config-core.js";
 import { langFor, motionFor, shownFor, themeFor } from "../client/src/lib/defaults.js";
+import { PATHS } from "../client/src/lib/routes.js";
 import { DEFAULT_SETTINGS, loadSettings } from "../client/src/lib/settings.js";
 
 const manifest = JSON.parse(readFileSync(new URL("../client/public/ewo.config.json", import.meta.url), "utf8"));
@@ -155,5 +156,23 @@ describe("before first paint", () => {
       color: "#05070c",
     });
     assert.equal(boot({ saved: { theme: "dark" }, config: { theme: "light" } }).theme, "dark");
+  });
+});
+
+/**
+ * The words for an update notice, written with the commit that has the
+ * Release-note trailer: Dashboard fills its form with them. A draft it can't
+ * use would only be missing there, without a word, so the limits are checked here.
+ */
+describe("the drafts for update notices", () => {
+  it("each names its note, a short title and the text in both languages, and a page Clinch has", () => {
+    assert.ok(manifest.notices.length <= 20);
+    for (const { note, title, body, href } of manifest.notices) {
+      assert.ok(note.length <= 240 && note.endsWith("."), note);
+      for (const words of [title.en, title.de]) assert.ok(words.length > 0 && words.length <= 40, words);
+      assert.ok(body.de.length > 0 && body.de.length <= 240, body.de);
+      assert.ok(Object.values<string>(PATHS).includes(href), href);
+    }
+    assert.equal(new Set(manifest.notices.map((draft: { note: string }) => draft.note)).size, manifest.notices.length);
   });
 });
