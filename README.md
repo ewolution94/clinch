@@ -90,7 +90,7 @@ on a phone rather than abbreviating them down to fit.
 | `/playoffs` | In the Field | Seeds 1–7, the cut line, everyone still chasing it ranked by games back, and the eliminated. |
 | `/bracket` | Playoffs | The tournament tree, seeded on today's standings and playable. |
 | `/stats`, `/stats/teams`, `/stats/season` | Stats | The regular season's leaders in twelve stats, all 32 teams ranked in ten under a map of attack against defence, and the season in eight numbers. |
-| `/settings` | Settings | Theme, language, favourite team, which view to open on, default conference and motion. |
+| `/settings` | Settings | Theme, language, favourite team, which tabs to show, which view to open on, default conference and motion. |
 
 Any of them takes `?season=2023` and shows that finished season instead — see
 [The archive](#the-archive).
@@ -386,6 +386,7 @@ no account to sign in to.
 | **Theme** | Dark, Light, or Creative — the dark palette with the motion turned up. |
 | **Language** | English or German. |
 | **Favourite team** | Starred wherever it appears; its game leads the schedule. |
+| **Tabs** | Which views the bar offers. Settings always stays, a link to a hidden view still opens it, and a view added later starts switched on. |
 | **Opens on** | Which view you land on, including "where I left off". A shared link always wins over this. |
 | **Default conference** | Which one the standings show first on a phone. |
 | **Motion** | System, Full, or Reduced. |

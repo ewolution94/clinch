@@ -894,6 +894,13 @@ short. For what the app does and how it's built, see `README.md`.
   - The numbers stay the regular season's in January.
   - The map nudges marks apart where they would overlap, so a mark's exact
     numbers are in its label, not in its pixel.
+- **The reader chooses the tabs (2026-12-22), and what's stored is the hidden
+  ones** (`hiddenTabs`, `client/src/lib/tabs.ts`). With the seventh tab the bar
+  had outgrown a phone by more than half. Storing the kept ones instead would
+  hide every future view from anyone who had touched the setting. Settings
+  can't be hidden, nor the last view. Hiding isn't removing: the URL still
+  opens, and the tab shows while its page does. "Opens on" keeps the reader's
+  pick and only works around it while that tab is hidden.
 
 ## Process notes
 

@@ -1,6 +1,10 @@
 import { clsx } from "clsx";
 import { SelectField } from "./SelectField";
+import { OPTIONAL_TABS, landingTab, type OptionalTab } from "../lib/tabs";
 import { useSettings, useStrings } from "../lib/useSettings";
+import "../../vendor/ewo/elements/switch.js";
+// The ewo-* elements' JSX typing.
+import type {} from "../../vendor/ewo/elements/react";
 import type { ConferenceView } from "../lib/types";
 import type {
   ConferencePref,
@@ -100,6 +104,22 @@ export function SettingsView({ conferences }: SettingsViewProps) {
   const set = <K extends keyof Settings>(key: K, value: Settings[K]) =>
     update({ [key]: value } as Partial<Settings>);
 
+  const tabNames: Record<OptionalTab, string> = {
+    standings: t.routeStandings,
+    week: t.routeWeek,
+    team: t.routeTeam,
+    playoffs: t.routePlayoffs,
+    bracket: t.routeBracket,
+    stats: t.routeStats,
+  };
+  const { hiddenTabs } = settings;
+  const kept = OPTIONAL_TABS.filter((tab) => !hiddenTabs.includes(tab));
+  const showTab = (tab: OptionalTab, on: boolean) =>
+    set(
+      "hiddenTabs",
+      on ? hiddenTabs.filter((hidden) => hidden !== tab) : [...hiddenTabs, tab],
+    );
+
   // Reduced motion beats the creative theme — worth saying out loud rather than
   // leaving the reader to wonder why nothing moves.
   const motionReduced =
@@ -186,20 +206,52 @@ export function SettingsView({ conferences }: SettingsViewProps) {
           </SelectField>
         </Row>
 
+        <div
+          role="group"
+          aria-label={t.tabs}
+          className="border-b border-line-soft pt-3.5 pb-2"
+        >
+          <div className="font-display text-[14.5px] font-semibold text-paper">
+            {t.tabs}
+          </div>
+          <div className="mt-0.5 font-display text-[12.5px] leading-snug text-mist">
+            {t.tabsHint}
+          </div>
+          <div className="mt-1.5 grid sm:grid-cols-2 sm:gap-x-8">
+            {OPTIONAL_TABS.map((tab) => (
+              <ewo-switch
+                key={tab}
+                row
+                tone="accent"
+                checked={kept.includes(tab)}
+                // The bar keeps at least one view beside Settings.
+                disabled={kept.length === 1 && kept[0] === tab}
+                onchange={(event) => showTab(tab, event.detail.checked)}
+                className="py-2 font-display"
+              >
+                {tabNames[tab]}
+              </ewo-switch>
+            ))}
+          </div>
+        </div>
+
         <Row label={t.opensOn} hint={t.opensOnHint}>
           <SelectField
             aria-label={t.opensOn}
-            value={settings.landing}
+            value={
+              settings.landing === "last"
+                ? "last"
+                : landingTab(settings.landing, hiddenTabs)
+            }
             onChange={(e) => set("landing", e.target.value as Landing)}
             wrapperClassName="w-full sm:inline-block sm:w-auto"
             className="sm:w-auto"
           >
-            <option value="standings">{t.routeStandings}</option>
-            <option value="week">{t.routeWeek}</option>
-            <option value="team">{t.routeTeam}</option>
-            <option value="playoffs">{t.routePlayoffs}</option>
-            <option value="bracket">{t.routeBracket}</option>
-            <option value="stats">{t.routeStats}</option>
+            {kept.map((tab) => (
+              <option key={tab} value={tab}>
+                {tabNames[tab]}
+              </option>
+            ))}
             <option value="last">{t.landingLast}</option>
           </SelectField>
         </Row>

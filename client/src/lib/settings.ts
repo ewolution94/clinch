@@ -15,6 +15,7 @@
  */
 
 import type { Shown } from "./defaults";
+import { parseHiddenTabs, type OptionalTab } from "./tabs";
 
 /** `creative` is dark with the motion turned up, not a third palette. */
 export type Theme = "dark" | "light" | "creative";
@@ -37,6 +38,8 @@ export interface Settings {
   theme: Theme | "default";
   lang: Lang | "default";
   landing: Landing;
+  /** The tabs put away; everything else is in the bar (lib/tabs.ts). */
+  hiddenTabs: OptionalTab[];
   conference: ConferencePref;
   motion: Motion;
   /** A team abbreviation, or null for none. Marked everywhere it appears. */
@@ -54,6 +57,7 @@ export const DEFAULT_SETTINGS: Settings = {
   theme: "default",
   lang: "default",
   landing: "standings",
+  hiddenTabs: [],
   conference: "AFC",
   motion: "system",
   favourite: null,
@@ -92,6 +96,7 @@ function normalize(raw: unknown): Settings {
     theme: one(THEMES, obj.theme, DEFAULT_SETTINGS.theme),
     lang: one(LANGS, obj.lang, DEFAULT_SETTINGS.lang),
     landing: one(LANDINGS, obj.landing, DEFAULT_SETTINGS.landing),
+    hiddenTabs: parseHiddenTabs(obj.hiddenTabs),
     conference: one(CONFERENCES, obj.conference, DEFAULT_SETTINGS.conference),
     motion: one(MOTIONS, obj.motion, DEFAULT_SETTINGS.motion),
     // Shape only: an abbreviation that names no team simply never matches.

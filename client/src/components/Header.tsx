@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useRef } from "react";
 import { clsx } from "clsx";
 import { edgeFadeMask, useOverflowEdges } from "../hooks/useOverflowEdges";
-import { useStrings } from "../lib/useSettings";
+import { visibleTabs } from "../lib/tabs";
+import { useSettings, useStrings } from "../lib/useSettings";
 import { ClinchMark } from "./ClinchMark";
 import { SeasonSelect } from "./SeasonSwitch";
 import type { Route } from "../hooks/useRoute";
@@ -62,22 +63,21 @@ interface HeaderProps {
 }
 
 /**
- * Where the season is now, then where it's heading.
- *
  * One label per view at every width — no short phone variant. The labels say
  * what the view is ("Week Schedule", not "Week"), and when seven of them don't
  * fit a phone the bar scrolls sideways instead of the words getting shorter.
- * Fitting an arbitrary 360px was what made them cryptic in the first place.
+ * Fitting an arbitrary 360px was what made them cryptic in the first place. Which of them
+ * are there, and in what order, is lib/tabs.ts.
  */
-const TABS: { id: Route; label: (t: Strings) => string }[] = [
-  { id: "standings", label: (t) => t.routeStandings },
-  { id: "week", label: (t) => t.routeWeek },
-  { id: "team", label: (t) => t.routeTeam },
-  { id: "playoffs", label: (t) => t.routePlayoffs },
-  { id: "bracket", label: (t) => t.routeBracket },
-  { id: "stats", label: (t) => t.routeStats },
-  { id: "settings", label: (t) => t.settings },
-];
+const LABELS: Record<Route, (t: Strings) => string> = {
+  standings: (t) => t.routeStandings,
+  week: (t) => t.routeWeek,
+  team: (t) => t.routeTeam,
+  playoffs: (t) => t.routePlayoffs,
+  bracket: (t) => t.routeBracket,
+  stats: (t) => t.routeStats,
+  settings: (t) => t.settings,
+};
 
 export function Header({
   snapshot,
@@ -89,6 +89,8 @@ export function Header({
   refreshing,
 }: HeaderProps) {
   const t = useStrings();
+  const { hiddenTabs } = useSettings().settings;
+  const tabs = visibleTabs(hiddenTabs, route);
   const nav = useRef<HTMLElement>(null);
   const edges = useOverflowEdges(nav);
   // Wide enough that the chevron sitting in it has properly faded labels to
@@ -285,20 +287,20 @@ export function Header({
                 roughly 720px — counts towards the document's own, and the whole
                 page can be dragged sideways. See docs/DECISIONS.md.
               */}
-              {TABS.map((tab) => (
+              {tabs.map((tab) => (
                 <button
-                  key={tab.id}
+                  key={tab}
                   type="button"
-                  onClick={() => onRoute(tab.id)}
-                  aria-current={route === tab.id ? "page" : undefined}
+                  onClick={() => onRoute(tab)}
+                  aria-current={route === tab ? "page" : undefined}
                   className={clsx(
                     "shrink-0 rounded-full px-3.5 py-1.5 font-display text-[15.5px] font-medium whitespace-nowrap transition-colors sm:px-5",
-                    route === tab.id
+                    route === tab
                       ? "bg-paper text-abyss"
                       : "text-mist hover:text-fog",
                   )}
                 >
-                  {tab.label(t)}
+                  {LABELS[tab](t)}
                 </button>
               ))}
             </nav>

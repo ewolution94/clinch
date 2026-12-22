@@ -14,6 +14,7 @@ import {
   useSettings,
   useStrings,
 } from "./lib/useSettings";
+import { landingTab } from "./lib/tabs";
 import { themedSnapshot } from "./lib/themedSnapshot";
 import { SeasonHero } from "./components/SeasonHero";
 import { Legend } from "./components/Legend";
@@ -140,21 +141,23 @@ function Clinch() {
     if (!hydrated || applied.current) return;
     applied.current = true;
 
-    const wanted =
+    const side =
       settings.conference === "last"
         ? (settings.lastConference ?? "AFC")
         : settings.conference;
-    setConference(wanted);
+    setConference(side);
 
     // Only ever from the bare root. A shared link to /week/3, /bracket or an
     // archived season is the reader asking for that page, and outranks a
     // default.
     if (window.location.pathname !== "/" || window.location.search) return;
-    const target =
-      settings.landing === "last"
-        ? (settings.lastRoute ?? "standings")
-        : settings.landing;
-    if (target !== "standings" && target !== "last") navigate(target as Route);
+    const wanted =
+      settings.landing === "last" ? settings.lastRoute : settings.landing;
+    const target = landingTab(
+      wanted === null || wanted === "last" ? "standings" : wanted,
+      settings.hiddenTabs,
+    );
+    if (target !== "standings") navigate(target);
   }, [hydrated, settings, navigate]);
 
   const onConference = useCallback(

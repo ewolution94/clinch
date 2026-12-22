@@ -121,6 +121,14 @@ describe("loading preferences", () => {
     assert.equal(loadSettings().tvOnly, true);
   });
 
+  it("keeps the tabs put away, and only real ones", () => {
+    withStorage(JSON.stringify({ hiddenTabs: ["stats", "nonsense", "settings", "week"] }));
+    assert.deepEqual(loadSettings().hiddenTabs, ["week", "stats"]);
+
+    withStorage(JSON.stringify({ hiddenTabs: "stats" }));
+    assert.deepEqual(loadSettings().hiddenTabs, []);
+  });
+
   it("renders perfectly well when storage is blocked entirely", () => {
     // Private mode, a wiped profile, a half-written value: all of these mean
     // "no preferences", which is a fine state to open the page in.
