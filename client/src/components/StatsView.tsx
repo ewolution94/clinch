@@ -13,6 +13,7 @@ import {
   STATS_TABS,
   TEAM_ORDER,
   formatStat,
+  placeSuffix,
   rankOf,
   ranks,
   type PlayerGroup,
@@ -143,6 +144,7 @@ function OwnTeam({
   stats: NonNullable<LeagueStats["teams"]>;
 }) {
   const t = useStrings();
+  const locale = useLocale();
   return (
     <section
       className="animate-rise rounded-2xl border px-4 py-3.5"
@@ -159,16 +161,24 @@ function OwnTeam({
         <span className="font-display text-[13px] text-mist">{t.rankOf32}</span>
       </header>
       <dl className="mt-3 grid grid-cols-5 gap-x-2 gap-y-3 lg:grid-cols-10">
-        {TEAM_ORDER.map(({ key }) => (
-          <div key={key} className="flex flex-col justify-between gap-0.5">
-            <dt className="font-display text-[12px] leading-tight text-fog">
-              {t.teamStatsShort[key]}
-            </dt>
-            <dd className="mono-tabular text-[18px] font-bold text-paper">
-              {rankOf(stats[key], team.abbr) ?? "—"}
-            </dd>
-          </div>
-        ))}
+        {TEAM_ORDER.map(({ key }) => {
+          const place = rankOf(stats[key], team.abbr);
+          return (
+            <div key={key} className="flex flex-col justify-between gap-0.5">
+              <dt className="font-display text-[12px] leading-tight text-fog">
+                {t.teamStatsShort[key]}
+              </dt>
+              <dd className="mono-tabular text-[18px] font-bold whitespace-nowrap text-paper">
+                {place ?? "—"}
+                {place !== null && (
+                  <span className="ml-px font-display text-[13px] font-semibold text-fog">
+                    {placeSuffix(place, locale)}
+                  </span>
+                )}
+              </dd>
+            </div>
+          );
+        })}
       </dl>
     </section>
   );

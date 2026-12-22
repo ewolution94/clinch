@@ -8,6 +8,12 @@
   },
   "notices": [
     {
+      "note": "Your favourite team's ranks in Stats read as places, like 11th.",
+      "title": { "en": "Ranks you can read", "de": "Plätze auf einen Blick" },
+      "body": { "de": "Die Platzierungen deines Lieblingsteams in den Statistiken stehen jetzt als Plätze da, etwa 11." },
+      "href": "/stats/teams"
+    },
+    {
       "note": "Drag your tabs into any order you like, in Settings.",
       "title": { "en": "Your tabs, your order", "de": "Deine Reiter, deine Reihenfolge" },
       "body": { "de": "In den Einstellungen ziehst du deine Reiter in die Reihenfolge, die dir gefällt." },

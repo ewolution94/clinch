@@ -14,7 +14,7 @@ import {
 } from "../server/src/stats.js";
 import { StatsStore } from "../server/src/statsStore.js";
 import type { LeagueStats } from "../server/src/types.js";
-import { formatStat, layoutMap, rankOf, ranks } from "../client/src/lib/stats.js";
+import { formatStat, layoutMap, placeSuffix, rankOf, ranks } from "../client/src/lib/stats.js";
 
 const passer = (name: string, team: string, rating: number, attempts: number) => ({
   athlete: { displayName: name, teamShortName: team, position: { abbreviation: "QB" } },
@@ -187,6 +187,15 @@ describe("how long an answer is kept", () => {
 });
 
 describe("ranks and numbers", () => {
+  it("writes a place as one, in both languages", () => {
+    const places = [1, 2, 3, 4, 11, 12, 13, 20, 21, 22, 23, 31, 32];
+    assert.deepEqual(
+      places.map((n) => `${n}${placeSuffix(n, "en-GB")}`),
+      ["1st", "2nd", "3rd", "4th", "11th", "12th", "13th", "20th", "21st", "22nd", "23rd", "31st", "32nd"],
+    );
+    assert.equal(placeSuffix(11, "de-DE"), ".");
+  });
+
   it("shares a place between equal numbers", () => {
     const rows = [30, 24.1, 24.1, 20].map((value, i) => ({ value, team: "ABCD"[i] }));
     assert.deepEqual(ranks(rows), [1, 2, 2, 4]);

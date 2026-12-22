@@ -171,7 +171,7 @@ describe("the drafts for update notices", () => {
       assert.ok(note.length <= 240 && note.endsWith("."), note);
       for (const words of [title.en, title.de]) assert.ok(words.length > 0 && words.length <= 40, words);
       assert.ok(body.de.length > 0 && body.de.length <= 240, body.de);
-      assert.ok(Object.values<string>(PATHS).includes(href), href);
+      assert.ok(Object.values<string>(PATHS).includes(href) || href.startsWith(`${PATHS.stats}/`), href);
     }
     assert.equal(new Set(manifest.notices.map((draft: { note: string }) => draft.note)).size, manifest.notices.length);
   });

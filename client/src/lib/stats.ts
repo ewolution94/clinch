@@ -82,6 +82,19 @@ export function rankOf(rows: TeamStatRow[], team: string): number | null {
   return at < 0 ? null : ranks(rows)[at];
 }
 
+const ENGLISH_ORDINAL = new Intl.PluralRules("en", { type: "ordinal" });
+const ENGLISH_SUFFIX: Partial<Record<Intl.LDMLPluralRule, string>> = {
+  one: "st",
+  two: "nd",
+  few: "rd",
+};
+
+/** What makes a number read as a place: 11th, 22nd; in German the full stop, 11. */
+export function placeSuffix(place: number, locale: string): string {
+  if (locale.startsWith("de")) return ".";
+  return ENGLISH_SUFFIX[ENGLISH_ORDINAL.select(place)] ?? "th";
+}
+
 /* --------------------------------------------------------------------- map */
 
 export interface MapSpot {
