@@ -902,6 +902,13 @@ short. For what the app does and how it's built, see `README.md`.
   opens, and the tab shows while its page does. "Opens on" keeps the reader's
   pick and only works around it while that tab is hidden.
 
+- **Update notices come from Dashboard (2026-12-22), and Clinch is the pilot.**
+  A banner or dialog shown once after a bigger update; Eric decides per update
+  on Dashboard's What's new page. It arrives in the `/_f.js` the app relays
+  already, so Clinch holds one thing only: `useRoute` takes the button's
+  `ewo-notice-open` event and opens the page in place. Who sees it and when is
+  `dashboard/widget/notice.ts`; it waits while a game's sheet is open.
+
 ## Process notes
 
 - **Deployed and live.** `github.com/ewolution94/clinch` is **public**, CI is

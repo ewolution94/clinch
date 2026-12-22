@@ -112,8 +112,21 @@ export function useRoute(): Router {
       setStatsTab(parseStatsTab(window.location.pathname));
       setSeason(readSeason());
     };
+    // An update notice's button (Dashboard's /_f.js): opened here instead of
+    // loading the page again, which is what the notice does if nobody takes it.
+    const onNotice = (event: Event) => {
+      event.preventDefault();
+      const { href } = (event as CustomEvent<{ href: string }>).detail;
+      window.history.pushState({}, "", href);
+      onPop();
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    };
     window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    document.addEventListener("ewo-notice-open", onNotice);
+    return () => {
+      window.removeEventListener("popstate", onPop);
+      document.removeEventListener("ewo-notice-open", onNotice);
+    };
   }, []);
 
   const navigate = useCallback((next: Route) => {
