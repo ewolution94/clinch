@@ -908,6 +908,9 @@ short. For what the app does and how it's built, see `README.md`.
   already, so Clinch holds one thing only: `useRoute` takes the button's
   `ewo-notice-open` event and opens the page in place. Who sees it and when is
   `dashboard/widget/notice.ts`; it waits while a game's sheet is open.
+  **⚠️ `/_f.js` is loaded with a number that changes every five minutes.**
+  Cloudflare sends every `.js` with a four-hour browser cache, whatever the
+  server says, so a notice would have reached a returning reader hours late.
 
 ## Process notes
 
