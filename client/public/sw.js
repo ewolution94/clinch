@@ -53,6 +53,7 @@ const CACHEABLE_API = [
   "/api/snapshot",
   "/api/season/",
   "/api/week/",
+  "/api/stats",
 ];
 
 /** A game's JSON — but not its calendar routes, which are downloads. */

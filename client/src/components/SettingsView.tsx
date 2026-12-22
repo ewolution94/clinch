@@ -199,6 +199,7 @@ export function SettingsView({ conferences }: SettingsViewProps) {
             <option value="team">{t.routeTeam}</option>
             <option value="playoffs">{t.routePlayoffs}</option>
             <option value="bracket">{t.routeBracket}</option>
+            <option value="stats">{t.routeStats}</option>
             <option value="last">{t.landingLast}</option>
           </SelectField>
         </Row>

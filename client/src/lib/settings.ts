@@ -26,6 +26,7 @@ export type Landing =
   | "team"
   | "playoffs"
   | "bracket"
+  | "stats"
   | "last";
 export type ConferencePref = "AFC" | "NFC" | "last";
 /** `system` defers to prefers-reduced-motion, as the app already did. */
@@ -72,6 +73,7 @@ const LANDINGS: Landing[] = [
   "team",
   "playoffs",
   "bracket",
+  "stats",
   "last",
 ];
 const CONFERENCES: ConferencePref[] = ["AFC", "NFC", "last"];

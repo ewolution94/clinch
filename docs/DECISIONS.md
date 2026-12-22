@@ -871,6 +871,29 @@ short. For what the app does and how it's built, see `README.md`.
   hand, and on a phone. `snapshotStore`, the SSE fan-out and `index.ts` are
   untested too; they are mostly I/O and shutdown sequencing, and the shutdown
   behaviour has its own reproduction in the entry above.
+- **The Stats view (2026-12-22): leaderboards, with a map on top of the teams.**
+  Three looks were drawn with real numbers (`plans/clinch-stats/` in the
+  workspace repo); Eric took the cards built like a division card, plus the
+  attack-against-defence map from another one. Twelve player stats, ten for
+  teams, eight facts about the season. Returns, punting and anything that
+  predicts are left out on purpose.
+  - **Not in the snapshot, not in the poll loop.** It takes sixteen requests
+    upstream, so `statsStore.ts` builds it when somebody opens the tab and
+    keeps it: half an hour, five minutes while games are on, a minute once a
+    game has ended or when a list was missing, for good for a finished season.
+  - **⚠️ Not from ESPN's `leaders` endpoint**, although it has every category in
+    one answer: 2.5 MB, and for a past season it answers 500 to anything above
+    the top eight or nine. One sorted `byathlete` request per stat works for
+    every season and names the team the player was on that year.
+  - **⚠️ ESPN's passer rating has no minimum.** Unfiltered, the leader was a
+    backup with 34 throws. The NFL's rule is applied here: 14 throws for every
+    game his team has played.
+  - **`dates=2026` on the scoreboard is the calendar year**, so the season's
+    last two weeks are asked for by number and last January's games dropped.
+    A range of dates answers 400. Checked: 272 of 272 games for 2023 and 2026.
+  - The numbers stay the regular season's in January.
+  - The map nudges marks apart where they would overlap, so a mark's exact
+    numbers are in its label, not in its pixel.
 
 ## Process notes
 

@@ -12,6 +12,7 @@ import type { Request } from "express";
 import { SnapshotStore } from "./snapshotStore.js";
 import { GameDetailStore } from "./gameDetailStore.js";
 import { archiveStore } from "./archiveStore.js";
+import { StatsStore } from "./statsStore.js";
 import { teamMeta } from "./teams.js";
 // Folio's side of Dashboard's config channel, vendored with the client's elements.
 import { createConfig } from "../../client/vendor/ewo/elements/config-server.js";
@@ -23,6 +24,7 @@ const store = new SnapshotStore();
 store.start();
 
 const games = new GameDetailStore();
+const stats = new StatsStore();
 
 const app = express();
 app.disable("x-powered-by");
@@ -148,6 +150,49 @@ app.get("/api/season/:year/week/:seasonType/:week", async (req, res) => {
     res.json(await archiveStore.week(year, seasonType, week));
   } catch (error) {
     console.error(`[clinch] season ${year} week failed:`, describeError(error));
+    res.status(502).json({ error: "upstream unavailable" });
+  }
+});
+
+/** The regular season's statistics so far. See statsStore.ts for how fresh. */
+app.get("/api/stats", async (_req, res) => {
+  const snapshot = store.current;
+  if (!snapshot) {
+    res.status(503).json({ error: "warming up" });
+    return;
+  }
+  const finished = snapshot.games.filter((g) => g.state === "post").length;
+
+  try {
+    const season = await stats.season(
+      snapshot.season.year,
+      `${snapshot.week.number}:${finished}`,
+      snapshot.live,
+    );
+    res.setHeader("cache-control", "no-store");
+    res.json(season);
+  } catch (error) {
+    console.error("[clinch] stats failed:", describeError(error));
+    res.status(502).json({ error: "upstream unavailable" });
+  }
+});
+
+/** The same for a season that is over. */
+app.get("/api/season/:year/stats", async (req, res) => {
+  const year = Number.parseInt(req.params.year, 10);
+  if (!archiveStore.offers(year)) {
+    res.status(404).json({ error: "no such season" });
+    return;
+  }
+
+  try {
+    const season = await stats.archived(year);
+    // An hour, not a day like the season's other pages: a list ESPN didn't
+    // answer for is left out, and shouldn't stay out for that long.
+    res.setHeader("cache-control", "public, max-age=3600");
+    res.json(season);
+  } catch (error) {
+    console.error(`[clinch] season ${year} stats failed:`, describeError(error));
     res.status(502).json({ error: "upstream unavailable" });
   }
 });

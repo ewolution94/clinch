@@ -73,7 +73,7 @@ describe("loading preferences", () => {
     // The guard here is that the allow-list and the nav don't drift apart. A
     // view added to one and not the other reads as the setting silently
     // refusing to stick.
-    for (const landing of ["standings", "week", "team", "playoffs", "bracket", "last"] as const) {
+    for (const landing of ["standings", "week", "team", "playoffs", "bracket", "stats", "last"] as const) {
       withStorage();
       saveSettings({ ...DEFAULT_SETTINGS, landing });
       assert.equal(loadSettings().landing, landing, landing);

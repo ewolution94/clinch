@@ -17,6 +17,10 @@ export const weekUrl = (seasonType: number, week: number, season: number | null)
     ? `${API_BASE}/week/${seasonType}/${week}`
     : `${API_BASE}/season/${season}/week/${seasonType}/${week}`;
 
+/** The regular season's statistics, for the live season or a finished one. */
+export const statsUrl = (season: number | null) =>
+  season === null ? `${API_BASE}/stats` : `${API_BASE}/season/${season}/stats`;
+
 /**
  * One team's whole season, in order. Like the week, it needs the year: a
  * finished season's games come from a different store, and a team schedule

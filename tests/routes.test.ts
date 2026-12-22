@@ -8,7 +8,7 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { PATHS, parseRoute, parseTeam, parseWeekSlug } from "../client/src/lib/routes.js";
+import { PATHS, parseRoute, parseStatsTab, parseTeam, parseWeekSlug, statsPath } from "../client/src/lib/routes.js";
 
 describe("which view a path is", () => {
   it("maps each view's own path back to it", () => {
@@ -65,6 +65,20 @@ describe("the team in a path", () => {
   it("reads no team out of another view's path", () => {
     assert.equal(parseTeam("/week/14"), null);
     assert.equal(parseTeam("/teams/KC"), null);
+  });
+});
+
+describe("the statistics page in a path", () => {
+  it("reads each page back from its own path", () => {
+    for (const tab of ["players", "teams", "season"] as const) {
+      assert.equal(parseRoute(statsPath(tab)), "stats");
+      assert.equal(parseStatsTab(statsPath(tab)), tab);
+    }
+  });
+
+  it("opens the players for a page it doesn't have", () => {
+    assert.equal(parseStatsTab("/stats/nonsense"), "players");
+    assert.equal(parseStatsTab("/team/KC"), "players");
   });
 });
 

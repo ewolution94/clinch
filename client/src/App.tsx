@@ -20,6 +20,7 @@ import { Legend } from "./components/Legend";
 import { Skeleton } from "./components/Skeleton";
 import { ConferenceSwitch } from "./components/ConferenceSwitch";
 import { WeekView } from "./components/WeekView";
+import { StatsView } from "./components/StatsView";
 import { TeamSeason } from "./components/TeamSeason";
 import { SettingsView } from "./components/SettingsView";
 import { ArchiveBand } from "./components/SeasonSwitch";
@@ -81,6 +82,8 @@ function Clinch() {
     openWeek,
     teamAbbr,
     openTeam,
+    statsTab,
+    openStats,
     season,
     openSeason,
   } = useRoute();
@@ -208,9 +211,11 @@ function Clinch() {
             ? "Schedule"
             : route === "team"
               ? "Team schedule"
-              : route === "settings"
-                ? "Settings"
-                : "Standings";
+              : route === "stats"
+                ? "Stats"
+                : route === "settings"
+                  ? "Settings"
+                  : "Standings";
     document.title = snapshot
       ? snapshot.archived
         ? `${view} · ${snapshot.season.year} — Clinch`
@@ -348,6 +353,14 @@ function Clinch() {
                     onChange={openTeam}
                     onOpenGame={onOpenGame}
                     onOpenSettings={() => onRoute("settings")}
+                  />
+                ) : route === "stats" ? (
+                  <StatsView
+                    snapshot={snapshot}
+                    teams={teams}
+                    tab={statsTab}
+                    onTab={openStats}
+                    onOpenGame={onOpenGame}
                   />
                 ) : route === "bracket" ? (
                   <BracketTree snapshot={snapshot} onOpenGame={onOpenGame} />

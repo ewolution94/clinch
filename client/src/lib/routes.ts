@@ -7,21 +7,25 @@
  * calls these for the parsing.
  */
 
+import { STATS_TABS, type StatsTab } from "./stats";
+
 export type Route =
   | "standings"
   | "playoffs"
   | "bracket"
   | "week"
   | "team"
+  | "stats"
   | "settings";
 
-/** The path each view lives at. `/week` and `/team` take a segment as well. */
+/** The path each view lives at. `/week`, `/team` and `/stats` take a segment as well. */
 export const PATHS: Record<Route, string> = {
   standings: "/",
   playoffs: "/playoffs",
   bracket: "/bracket",
   week: "/week",
   team: "/team",
+  stats: "/stats",
   settings: "/settings",
 };
 
@@ -35,6 +39,7 @@ export function parseRoute(pathname: string): Route {
   if (pathname.startsWith("/bracket")) return "bracket";
   if (pathname.startsWith("/week")) return "week";
   if (pathname.startsWith("/team")) return "team";
+  if (pathname.startsWith("/stats")) return "stats";
   if (pathname.startsWith("/settings")) return "settings";
   return "standings";
 }
@@ -56,4 +61,14 @@ export function parseWeekSlug(pathname: string): string | null {
 export function parseTeam(pathname: string): string | null {
   const match = /^\/team\/([A-Za-z]{2,4})(?:[/?#]|$)/.exec(pathname);
   return match ? match[1].toUpperCase() : null;
+}
+
+/** Which page of the statistics, from `/stats/<tab>`: the players unless named. */
+export function parseStatsTab(pathname: string): StatsTab {
+  const match = /^\/stats\/([a-z]+)(?:[/?#]|$)/.exec(pathname);
+  return STATS_TABS.find((tab) => tab === match?.[1]) ?? "players";
+}
+
+export function statsPath(tab: StatsTab): string {
+  return tab === "players" ? PATHS.stats : `${PATHS.stats}/${tab}`;
 }

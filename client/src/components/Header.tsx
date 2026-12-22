@@ -65,7 +65,7 @@ interface HeaderProps {
  * Where the season is now, then where it's heading.
  *
  * One label per view at every width — no short phone variant. The labels say
- * what the view is ("Week Schedule", not "Week"), and when six of them don't
+ * what the view is ("Week Schedule", not "Week"), and when seven of them don't
  * fit a phone the bar scrolls sideways instead of the words getting shorter.
  * Fitting an arbitrary 360px was what made them cryptic in the first place.
  */
@@ -75,6 +75,7 @@ const TABS: { id: Route; label: (t: Strings) => string }[] = [
   { id: "team", label: (t) => t.routeTeam },
   { id: "playoffs", label: (t) => t.routePlayoffs },
   { id: "bracket", label: (t) => t.routeBracket },
+  { id: "stats", label: (t) => t.routeStats },
   { id: "settings", label: (t) => t.settings },
 ];
 
@@ -280,8 +281,8 @@ export function Header({
             >
               {/*
                 ⚠️ `contain: paint` above, for the reason the week strip needs
-                it: without it this row's scrollable overflow — six full labels,
-                roughly 640px — counts towards the document's own, and the whole
+                it: without it this row's scrollable overflow — seven full labels,
+                roughly 720px — counts towards the document's own, and the whole
                 page can be dragged sideways. See docs/DECISIONS.md.
               */}
               {TABS.map((tab) => (

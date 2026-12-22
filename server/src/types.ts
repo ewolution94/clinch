@@ -316,3 +316,80 @@ export interface GameDetail {
   teams: GameTeamDetail[];
   scoring: ScoringPlayDetail[];
 }
+
+/* ------------------------------------------------------------------- stats */
+
+export type PlayerStatKey =
+  | "passingYards"
+  | "passingTouchdowns"
+  | "passerRating"
+  | "rushingYards"
+  | "rushingTouchdowns"
+  | "receivingYards"
+  | "receptions"
+  | "receivingTouchdowns"
+  | "sacks"
+  | "interceptions"
+  | "tackles"
+  | "touchdowns";
+
+export type TeamStatKey =
+  | "points"
+  | "pointsAllowed"
+  | "yards"
+  | "yardsAllowed"
+  | "passing"
+  | "rushing"
+  | "thirdDowns"
+  | "turnovers"
+  | "sacks"
+  | "penalties";
+
+export interface PlayerStatRow {
+  name: string;
+  position: string;
+  team: string;
+  value: number;
+}
+
+export interface TeamStatRow {
+  team: string;
+  value: number;
+}
+
+export interface FactGame {
+  id: string;
+  week: number;
+  home: string;
+  away: string;
+  homeScore: number;
+  awayScore: number;
+}
+
+export interface SeasonFacts {
+  games: number;
+  averagePoints: number;
+  /** Games with a home team, so without the ones on neutral ground. */
+  homeGames: number;
+  homeWins: number;
+  oneScore: number;
+  overtime: number;
+  ties: number;
+  wildest: FactGame | null;
+  biggestWin: FactGame | null;
+  /** How far behind the winner was, and after which quarter. */
+  comeback: (FactGame & { by: number; after: 1 | 2 | 3 }) | null;
+  /** Everyone who has won that many in a row at some point this season. */
+  longestRun: { length: number; teams: string[] } | null;
+}
+
+/** The regular season's statistics. Each list leads with the best. */
+export interface LeagueStats {
+  season: number;
+  /** The last week with a finished game; 0 before the first. */
+  throughWeek: number;
+  /** A list ESPN didn't answer for is left out. */
+  players: Partial<Record<PlayerStatKey, PlayerStatRow[]>>;
+  teams: Record<TeamStatKey, TeamStatRow[]> | null;
+  facts: SeasonFacts | null;
+}

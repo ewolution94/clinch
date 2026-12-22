@@ -89,6 +89,7 @@ on a phone rather than abbreviating them down to fit.
 | `/team/:abbr` | Team Schedule | One team's whole season in order — `/team/KC` — every result and every kickoff still to come, with the season as a strip of week cells above it and the next game marked. A bare `/team` opens on your favourite. |
 | `/playoffs` | In the Field | Seeds 1–7, the cut line, everyone still chasing it ranked by games back, and the eliminated. |
 | `/bracket` | Playoffs | The tournament tree, seeded on today's standings and playable. |
+| `/stats`, `/stats/teams`, `/stats/season` | Stats | The regular season's leaders in twelve stats, all 32 teams ranked in ten under a map of attack against defence, and the season in eight numbers. |
 | `/settings` | Settings | Theme, language, favourite team, which view to open on, default conference and motion. |
 
 Any of them takes `?season=2023` and shows that finished season instead — see

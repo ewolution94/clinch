@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { PATHS, parseRoute, parseTeam, parseWeekSlug } from "../lib/routes";
+import {
+  PATHS,
+  parseRoute,
+  parseStatsTab,
+  parseTeam,
+  parseWeekSlug,
+  statsPath,
+} from "../lib/routes";
+import type { StatsTab } from "../lib/stats";
 
 export type { Route } from "../lib/routes";
 import type { Route } from "../lib/routes";
@@ -69,6 +77,9 @@ export interface Router {
   /** The `/team/<abbr>` segment, if any. Null means "whatever the reader's is". */
   teamAbbr: string | null;
   openTeam: (abbr: string | null) => void;
+  /** Which page of the statistics is open. */
+  statsTab: StatsTab;
+  openStats: (tab: StatsTab) => void;
   /** The open game's event id, mirrored in `?game=` so back closes it. */
   game: string | null;
   openGame: (id: string) => void;
@@ -83,6 +94,9 @@ export function useRoute(): Router {
   const [game, setGame] = useState<string | null>(readGame);
   const [weekSlug, setWeekSlug] = useState<string | null>(readWeekSlug);
   const [teamAbbr, setTeamAbbr] = useState<string | null>(readTeam);
+  const [statsTab, setStatsTab] = useState<StatsTab>(() =>
+    parseStatsTab(window.location.pathname),
+  );
   const [season, setSeason] = useState<number | null>(readSeason);
 
   /** A `history.back()` from closeGame that hasn't landed yet. */
@@ -95,6 +109,7 @@ export function useRoute(): Router {
       setGame(readGame());
       setWeekSlug(readWeekSlug());
       setTeamAbbr(readTeam());
+      setStatsTab(parseStatsTab(window.location.pathname));
       setSeason(readSeason());
     };
     window.addEventListener("popstate", onPop);
@@ -109,6 +124,7 @@ export function useRoute(): Router {
     // Dropped along with the slug: the tab lands on the reader's own team, the
     // way it lands on the week being played.
     setTeamAbbr(null);
+    setStatsTab("players");
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, []);
 
@@ -172,6 +188,13 @@ export function useRoute(): Router {
     setRoute("team");
   }, []);
 
+  /** Replaces too: three pages of one view, not three places. */
+  const openStats = useCallback((tab: StatsTab) => {
+    window.history.replaceState({}, "", `${statsPath(tab)}${search(readSeason())}`);
+    setStatsTab(tab);
+    setRoute("stats");
+  }, []);
+
   /**
    * Changing season drops the week: `/week/14` of 2023 and of this season are
    * different pages, and the one you were reading may not even exist in the
@@ -205,6 +228,8 @@ export function useRoute(): Router {
     openWeek,
     teamAbbr,
     openTeam,
+    statsTab,
+    openStats,
     season,
     openSeason,
   };
