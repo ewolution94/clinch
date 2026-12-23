@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { weekUrl } from "../lib/api";
-import type { WeekView } from "../lib/types";
+import type { Snapshot, WeekView } from "../lib/types";
 
 const cache = new Map<string, WeekView>();
 const inFlight = new Map<string, Promise<WeekView>>();
@@ -49,12 +49,17 @@ interface WeekState {
  * `version` is the snapshot's `scoresVersion`: when a game moves, an unsettled
  * week is read again, in place, without going back to loading. A settled week
  * answers from the cache above and never asks.
+ *
+ * After a failure, `snapshot` counts as well: whatever brings a new one (the
+ * next poll, the refresh button, coming back to the app) asks again, instead of
+ * leaving the error up until a score changes.
  */
 export function useWeek(
   seasonType: number,
   week: number,
   season: number | null,
   version: string,
+  snapshot: Snapshot,
 ): WeekState {
   const [loaded, setLoaded] = useState<{
     id: string;
@@ -66,6 +71,10 @@ export function useWeek(
       ? { id: key(seasonType, week, season), view: cached, error: false }
       : null;
   });
+
+  const current =
+    loaded && loaded.id === key(seasonType, week, season) ? loaded : null;
+  const retry = current?.error ? snapshot : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -85,10 +94,8 @@ export function useWeek(
     return () => {
       cancelled = true;
     };
-  }, [seasonType, week, season, version]);
+  }, [seasonType, week, season, version, retry]);
 
-  const current =
-    loaded && loaded.id === key(seasonType, week, season) ? loaded : null;
   return {
     view: current?.view ?? null,
     loading: current === null,

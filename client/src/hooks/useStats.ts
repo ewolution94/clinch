@@ -10,6 +10,10 @@ import type { LeagueStats, Snapshot } from "../lib/types";
  * season is asked for once. The current one is asked again when a game ends and
  * otherwise about as often as the server builds it anew, not on every score:
  * these are totals over a season, and nobody watches them tick.
+ *
+ * After a failure, `snapshot` counts as well: whatever brings a new one (the
+ * next poll, the refresh button, coming back to the app) asks again, instead of
+ * leaving the error up until a score changes.
  */
 const cache = new Map<string, LeagueStats>();
 
@@ -25,6 +29,8 @@ export function useStats(snapshot: Snapshot): { stats: LeagueStats | null; error
   const id = String(season ?? "current");
   const version = versionOf(snapshot);
   const [arrived, setArrived] = useState<{ id: string; error: boolean } | null>(null);
+
+  const retry = arrived?.id === id && arrived.error ? snapshot : null;
 
   useEffect(() => {
     if (season !== null && cache.has(id)) return;
@@ -43,7 +49,7 @@ export function useStats(snapshot: Snapshot): { stats: LeagueStats | null; error
     return () => {
       cancelled = true;
     };
-  }, [season, id, version]);
+  }, [season, id, version, retry]);
 
   const stats = cache.get(id) ?? null;
   return { stats, error: !stats && arrived?.id === id && arrived.error };

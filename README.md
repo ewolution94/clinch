@@ -241,9 +241,13 @@ that are quiet for months and then have to be right —
 | **The archive** | That only finished seasons can be asked for, that a season is assembled once and survives a week that didn't answer. |
 | **Live scores applied** | The projection's arithmetic and re-ranking, and that it lands on exactly the table the server builds once those games are final. |
 | **A team's season** | That each game is turned around to face the right team, that the bye is the gap, and that one unreadable week doesn't sink the season. |
+| **The saved table** | That a copy from an older build, or a damaged one, is dropped before it can leave the page empty. |
 
-Nothing rendered is covered — no component or browser tests. Layout, colour and
-motion are still checked by hand, on a phone. See
+What happens in a browser is covered separately, and locally only:
+[`tests/e2e/`](tests/e2e) runs the built app in Chromium and WebKit against a
+stand-in for ESPN (`espn.mjs`: a made-up week 16), with Folio's runner. From
+`development/`: `node folio/e2e/run.mjs clinch`. Colour and motion are still
+checked by hand, on a phone. See
 [`docs/DECISIONS.md`](docs/DECISIONS.md) for why the fixtures are real
 responses and how the tests were themselves tested.
 

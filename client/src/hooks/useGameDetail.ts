@@ -31,6 +31,7 @@ export function useGameDetail(id: string | null): GameDetailState {
 
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let live = false;
 
     const load = async () => {
       try {
@@ -39,15 +40,18 @@ export function useGameDetail(id: string | null): GameDetailState {
         const detail = (await res.json()) as GameDetail;
         if (cancelled) return;
         setLoaded({ id, detail, error: false });
-        if (detail.state === "in") timer = setTimeout(load, LIVE_POLL_MS);
+        live = detail.state === "in";
       } catch {
-        if (!cancelled)
-          setLoaded((prev) => ({
-            id,
-            detail: prev?.id === id ? prev.detail : null,
-            error: true,
-          }));
+        if (cancelled) return;
+        setLoaded((prev) => ({
+          id,
+          detail: prev?.id === id ? prev.detail : null,
+          error: true,
+        }));
       }
+      // After a failed request as well, or one hiccup would freeze the score
+      // for as long as the game stays open.
+      if (live) timer = setTimeout(load, LIVE_POLL_MS);
     };
 
     void load();

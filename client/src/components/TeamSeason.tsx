@@ -202,7 +202,7 @@ export function TeamSeason({
   /** Null for the live season; the year for an archived one. */
   const season = snapshot.archived ? snapshot.season.year : null;
   const version = useMemo(() => scoresVersion(snapshot), [snapshot]);
-  const { schedule, loading, error } = useTeamSchedule(value, season, version);
+  const { schedule, loading, error } = useTeamSchedule(value, season, version, snapshot);
 
   /**
    * Grouped by division, the same way the favourite-team picker in settings

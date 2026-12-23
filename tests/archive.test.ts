@@ -25,6 +25,7 @@ async function freshStore() {
   const mod = await import(`../server/src/archiveStore.js?case=${instance}`);
   return mod.archiveStore as {
     offers: (year: number) => boolean;
+    isWhole: (year: number) => boolean;
     snapshot: (year: number) => Promise<import("../server/src/types.js").Snapshot>;
     week: (year: number, seasonType: number, week: number) => Promise<import("../server/src/types.js").WeekView>;
   };
@@ -152,6 +153,25 @@ describe("building a finished season", () => {
     assert.equal(snapshot.archived, true);
     assert.equal(snapshot.conferences.length, 2);
     assert.ok(snapshot.conferences[0].seeds.length > 0);
+  });
+
+  it("fetches only the gap again for the next reader, and keeps the season then", async () => {
+    // A gap used to stay until the server restarted: the season was held as it was.
+    serveSeason({ missWeek: 9 });
+    const store = await freshStore();
+    await store.snapshot(2023);
+    assert.equal(store.isWhole(2023), false);
+
+    stub?.restore();
+    const { urls } = serveSeason();
+    await store.snapshot(2023);
+    assert.equal(store.isWhole(2023), true);
+    const weeks = urls.filter((u) => u.includes("seasontype=2")).map((u) => new URL(u).searchParams.get("week"));
+    assert.deepEqual(weeks, ["1", "9"], "week 1 for the calendar, week 9 for the gap");
+
+    const before = urls.length;
+    await store.snapshot(2023);
+    assert.equal(urls.length, before, "and nothing after that");
   });
 
   it("builds a season once, however many readers ask for it", async () => {

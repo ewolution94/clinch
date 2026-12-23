@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { teamScheduleUrl } from "../lib/api";
-import type { TeamSchedule } from "../lib/types";
+import type { Snapshot, TeamSchedule } from "../lib/types";
 
 /**
  * One team's season.
@@ -16,6 +16,10 @@ import type { TeamSchedule } from "../lib/types";
  * arrived; the effect only ever *fetches*. That keeps every `setState` inside a
  * promise callback rather than running synchronously in an effect, which is
  * both the cheaper render and the pattern React asks for.
+ *
+ * After a failure, `snapshot` counts as well: whatever brings a new one (the
+ * next poll, the refresh button, coming back to the app) asks again, instead of
+ * leaving the error up until a score changes.
  */
 const cache = new Map<string, TeamSchedule>();
 
@@ -40,9 +44,11 @@ export function useTeamSchedule(
   abbr: string | null,
   season: number | null,
   version: string,
+  snapshot: Snapshot,
 ): State {
   const [arrived, setArrived] = useState<Arrived | null>(null);
   const id = abbr ? key(abbr, season) : null;
+  const retry = arrived?.key === id && arrived.error ? snapshot : null;
 
   useEffect(() => {
     if (!abbr || !id) return;
@@ -62,7 +68,7 @@ export function useTeamSchedule(
     return () => {
       cancelled = true;
     };
-  }, [abbr, season, id, version]);
+  }, [abbr, season, id, version, retry]);
 
   if (!id) return { schedule: null, loading: false, error: false };
 

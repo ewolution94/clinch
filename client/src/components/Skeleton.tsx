@@ -36,15 +36,24 @@ function DivisionSkeleton({ delay }: { delay: number }) {
  * the layout doesn't jump when the snapshot lands — the page is already the
  * right size, it just fills in.
  */
-export function Skeleton({ connection }: { connection: string }) {
+export function Skeleton({
+  connection,
+  archive,
+}: {
+  connection: string;
+  /** A finished season was asked for: nothing tries that again by itself. */
+  archive: boolean;
+}) {
   const t = useStrings();
   if (connection === "offline") {
     return (
       <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 px-6 text-center">
-        <p className="font-display text-[16.5px] text-fog">{t.cantReach}</p>
-        <p className="font-mono text-[14px] tracking-[0.12em] text-mist">
-          RETRYING
-        </p>
+        <p className="font-display text-[16.5px] text-fog">{archive ? t.archiveFailed : t.cantReach}</p>
+        {!archive && (
+          <p className="font-mono text-[14px] tracking-[0.12em] text-mist">
+            {t.retrying}
+          </p>
+        )}
       </div>
     );
   }

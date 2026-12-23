@@ -73,7 +73,7 @@ export const DEFAULT_SETTINGS: Settings = {
   lastConference: null,
 };
 
-const KEY = "clinch-settings-v1";
+export const KEY = "clinch-settings-v1";
 
 const THEMES: Settings["theme"][] = ["default", "dark", "light", "creative"];
 const LANGS: Settings["lang"][] = ["default", "en", "de"];

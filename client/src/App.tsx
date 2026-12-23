@@ -159,7 +159,9 @@ function Clinch() {
       settings.tabOrder,
       settings.hiddenTabs,
     );
-    if (target !== "standings") navigate(target);
+    // In place of the bare root: Back should leave, not show the standings
+    // nobody asked for.
+    if (target !== "standings") navigate(target, true);
   }, [hydrated, settings, navigate]);
 
   const onConference = useCallback(
@@ -232,9 +234,12 @@ function Clinch() {
   useEffect(() => {
     if (!game || GameModal) return;
     let live = true;
-    void loadGameModal().then((Modal) => {
-      if (live) setGameModal(() => Modal);
-    });
+    loadGameModal().then(
+      (Modal) => {
+        if (live) setGameModal(() => Modal);
+      },
+      () => undefined,
+    );
     return () => {
       live = false;
     };
@@ -243,7 +248,11 @@ function Clinch() {
   // Load the dialog once the page is idle, so the first tap has it to hand.
   useEffect(() => {
     const warm = () =>
-      void loadGameModal().then((Modal) => setGameModal(() => Modal));
+      // Only ahead of time: a tap on a game asks for it again.
+      void loadGameModal().then(
+        (Modal) => setGameModal(() => Modal),
+        () => undefined,
+      );
     const idle = window.requestIdleCallback?.(warm);
     if (idle === undefined) {
       const timer = setTimeout(warm, 1500);
@@ -304,7 +313,7 @@ function Clinch() {
                 conferences={snapshot?.conferences ?? NO_CONFERENCES}
               />
             ) : !snapshot ? (
-              <Skeleton connection={connection} />
+              <Skeleton connection={connection} archive={season !== null} />
             ) : (
               <div className="flex flex-col gap-6">
                 {snapshot.stale && (

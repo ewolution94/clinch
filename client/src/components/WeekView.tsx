@@ -230,11 +230,12 @@ export function WeekView({
     index >= 0 && index < calendar.length - 1 ? calendar[index + 1] : null;
 
   const version = useMemo(() => scoresVersion(snapshot), [snapshot]);
-  const { view, loading } = useWeek(
+  const { view, loading, error } = useWeek(
     selected?.seasonType ?? 2,
     selected?.week ?? 1,
     season,
     version,
+    snapshot,
   );
 
   // Which way the last move went, so the incoming week enters from that side.
@@ -258,6 +259,10 @@ export function WeekView({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      // Not the week's: an open game lies over it (GameModal sets the mark), and
+      // a menu uses the arrows itself.
+      if (document.documentElement.dataset.overlay !== undefined) return;
+      if (event.target instanceof Element && event.target.closest("select, input, textarea")) return;
       if (event.key === "ArrowLeft") go(previous, "back");
       if (event.key === "ArrowRight") go(next, "forward");
     };
@@ -459,6 +464,12 @@ export function WeekView({
               </div>
             </section>
           ))}
+
+          {!view && error && (
+            <p className="rounded-xl border border-line bg-ink/40 px-4 py-6 text-center font-display text-[13px] text-mist">
+              {t.weekFailed}
+            </p>
+          )}
 
           {view && view.games.length === 0 && (
             <p className="rounded-xl border border-line bg-ink/40 px-4 py-6 text-center font-display text-[13px] text-mist">

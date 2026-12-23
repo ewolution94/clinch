@@ -53,6 +53,7 @@ const CACHEABLE_API = [
   "/api/snapshot",
   "/api/season/",
   "/api/week/",
+  "/api/team/",
   "/api/stats",
 ];
 
@@ -191,7 +192,8 @@ async function fromCacheFirst(request) {
   if (hit) return hit;
 
   const response = await fetch(request);
-  if (storable(response)) {
+  // Never a page kept as a script or a picture: cache first would hand it out for good.
+  if (storable(response) && !response.headers.get("content-type")?.includes("text/html")) {
     const copy = response.clone();
     void caches.open(ASSETS).then((cache) => cache.put(request, copy));
   }

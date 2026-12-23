@@ -85,14 +85,27 @@ export class ArchiveStore {
     const existing = this.seasons.get(year);
     if (existing) return existing;
 
-    const building = this.build(year).catch((error: unknown) => {
-      // A half-built season must not be cached, or one bad afternoon upstream
-      // would make that year permanently broken until the container restarts.
-      this.seasons.delete(year);
-      throw error;
-    });
+    // A half-built season must not be cached, or one bad afternoon upstream
+    // would make that year permanently broken until the container restarts.
+    // That goes for one with a week or its playoffs missing as well: it is
+    // handed out, and the next reader has only the gap fetched again.
+    const building = this.build(year).then(
+      ({ season, whole }) => {
+        if (!whole) this.seasons.delete(year);
+        return season;
+      },
+      (error: unknown) => {
+        this.seasons.delete(year);
+        throw error;
+      },
+    );
     this.seasons.set(year, building);
     return building;
+  }
+
+  /** Whether a season that has been asked for came without a gap. */
+  isWhole(year: number): boolean {
+    return this.seasons.has(year);
   }
 
   async week(year: number, seasonType: number, week: number): Promise<WeekView> {
@@ -142,7 +155,8 @@ export class ArchiveStore {
     return entry;
   }
 
-  private async build(year: number): Promise<ArchivedSeason> {
+  private async build(year: number): Promise<{ season: ArchivedSeason; whole: boolean }> {
+    let whole = true;
     const weekNumbers = Array.from({ length: REGULAR_SEASON_WEEKS }, (_, i) => i + 1);
 
     // One week fetched first, purely for the season's own calendar — every
@@ -160,6 +174,7 @@ export class ArchiveStore {
         return (await this.weekGames(year, 2, week)).games;
       } catch {
         // A missing week costs some form history, not the season.
+        whole = false;
         return [] as ScoreboardGame[];
       }
     });
@@ -171,6 +186,7 @@ export class ArchiveStore {
           const { games: played } = await this.weekGames(year, 3, week);
           return played.map((g) => ({ ...g, round }));
         } catch {
+          whole = false;
           return [] as PostseasonGame[];
         }
       })
@@ -179,7 +195,7 @@ export class ArchiveStore {
     const standings = await fetchStandings(year, config.requestTimeoutMs);
     const conferences = buildConferences(standings, games);
 
-    return {
+    const season: ArchivedSeason = {
       generatedAt: Date.now(),
       season: { year, type: 2, label: "Final" },
       // The table is where the season ended, so the week is its last one.
@@ -193,6 +209,7 @@ export class ArchiveStore {
       archived: true,
       archiveSeasons: config.archiveSeasons,
     };
+    return { season, whole };
   }
 }
 

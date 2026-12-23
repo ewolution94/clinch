@@ -11,6 +11,7 @@ import { readConfig } from "../../vendor/ewo/elements/config-client.js";
 import { shownFor, type Shown } from "./defaults";
 import {
   DEFAULT_SETTINGS,
+  KEY,
   applySettings,
   loadSettings,
   saveSettings,
@@ -51,6 +52,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setSettings(stored);
     applySettings(shownOf(stored));
     setHydrated(true);
+
+    // Another tab changed something. Without this, the next change here would
+    // write this tab's older settings back over it.
+    const onStorage = (event: StorageEvent) => {
+      if (event.key !== KEY || event.newValue === null) return;
+      const theirs = loadSettings();
+      setSettings(theirs);
+      applySettings(shownOf(theirs));
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const update = useCallback((patch: Partial<Settings>) => {

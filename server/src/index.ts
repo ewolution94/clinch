@@ -121,7 +121,8 @@ app.get("/api/season/:year", async (req, res) => {
 
   try {
     const snapshot = await archiveStore.snapshot(year);
-    res.setHeader("cache-control", "public, max-age=86400");
+    // One with a gap in it is worth showing, not worth keeping.
+    res.setHeader("cache-control", archiveStore.isWhole(year) ? "public, max-age=86400" : "no-store");
     // Added here rather than baked into the cached season: which year is
     // current changes, and a finished season does not.
     res.json({ ...snapshot, currentSeason: store.current?.season.year ?? year });
@@ -146,8 +147,10 @@ app.get("/api/season/:year/week/:seasonType/:week", async (req, res) => {
   }
 
   try {
+    const view = await archiveStore.week(year, seasonType, week);
+    // Only once there is an answer: set before, it would go out on the error too.
     res.setHeader("cache-control", "public, max-age=86400");
-    res.json(await archiveStore.week(year, seasonType, week));
+    res.json(view);
   } catch (error) {
     console.error(`[clinch] season ${year} week failed:`, describeError(error));
     res.status(502).json({ error: "upstream unavailable" });
@@ -232,8 +235,9 @@ app.get("/api/season/:year/team/:abbr/schedule", async (req, res) => {
 
   try {
     // A finished season cannot change, so this is worth holding on to.
-    res.setHeader("cache-control", "public, max-age=86400");
-    res.json(await archiveStore.teamSchedule(year, abbr));
+    const schedule = await archiveStore.teamSchedule(year, abbr);
+    res.setHeader("cache-control", archiveStore.isWhole(year) ? "public, max-age=86400" : "no-store");
+    res.json(schedule);
   } catch (error) {
     console.error(
       `[clinch] season ${year} team schedule ${abbr} failed:`,
@@ -402,6 +406,11 @@ if (existsSync(clientDist)) {
       },
     })
   );
+  // A file that isn't there is a 404, never the page: a browser, the service worker and Cloudflare
+  // would all keep that page as the script or the picture it was asked for.
+  app.use(["/assets", "/logos", "/fonts", "/icons", "/splash"], (_req, res) => {
+    res.status(404).setHeader("cache-control", "no-store").type("text").send("Not found");
+  });
   app.get(/^(?!\/api\/).*/, (_req, res) => sendShell(res));
 } else {
   console.warn(`[clinch] no client build at ${clientDist} — API only`);

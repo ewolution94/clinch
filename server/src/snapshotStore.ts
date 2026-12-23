@@ -45,6 +45,8 @@ const POSTSEASON_WEEKS: [number, PostseasonRound][] = [
 export class SnapshotStore {
   private snapshot: Snapshot | null = null;
   private weeks = new Map<string, CachedWeek>();
+  /** The season those weeks belong to. */
+  private weeksOf: number | null = null;
 
   private listeners = new Set<(snapshot: Snapshot) => void>();
   private timer: NodeJS.Timeout | null = null;
@@ -259,6 +261,13 @@ export class SnapshotStore {
     const pinnedToPast = config.season !== null && config.season !== live.season;
     const season = config.season ?? live.season;
     const seasonType = pinnedToPast ? 2 : live.seasonType;
+
+    // The week cache knows no years, and a settled week is kept for good. A
+    // server that runs into the next season must not show last year's week 1.
+    if (this.weeksOf !== season) {
+      this.weeks.clear();
+      this.weeksOf = season;
+    }
 
     const currentWeek = pinnedToPast
       ? REGULAR_SEASON_WEEKS

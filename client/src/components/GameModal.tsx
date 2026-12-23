@@ -180,6 +180,8 @@ function Header({ detail }: { detail: GameDetail }) {
   const locale = useLocale();
   const [away, home] = detail.teams;
   const live = detail.state === "in";
+  // "8:24 - 3rd" while the clock runs. "Halftime" and "End of 1st" say it all.
+  const quarter = detail.statusDetail.split(" - ")[1];
 
   const side = (team: GameTeamDetail, align: "left" | "right") => {
     const other = team === away ? home : away;
@@ -256,7 +258,7 @@ function Header({ detail }: { detail: GameDetail }) {
           {live ? (
             <span className="flex items-center gap-1.5 rounded-full border border-live/35 bg-live/10 px-2 py-1 font-mono text-[12px] tracking-[0.14em] text-live">
               <span className="animate-live-dot h-1.5 w-1.5 rounded-full bg-live" />
-              {detail.clock} · {detail.statusDetail.split(" - ")[1] ?? ""}
+              {quarter ? `${detail.clock} · ${quarter}` : detail.statusDetail}
             </span>
           ) : (
             <span className="rounded-full border border-line bg-abyss-2/70 px-2.5 py-1 text-center font-mono text-[12px] tracking-[0.14em] text-mist">

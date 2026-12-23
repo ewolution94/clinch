@@ -47,7 +47,14 @@ export function parseRoute(pathname: string): Route {
 /** The `/week/<slug>` segment, if any — resolved against the calendar later. */
 export function parseWeekSlug(pathname: string): string | null {
   const match = /^\/week\/([^/?#]+)/.exec(pathname);
-  return match ? decodeURIComponent(match[1]) : null;
+  if (!match) return null;
+  try {
+    return decodeURIComponent(match[1]);
+  } catch {
+    // A link cut off inside a %-code. This runs while the app starts, so
+    // letting it throw would leave the page empty.
+    return null;
+  }
 }
 
 /**

@@ -8,6 +8,18 @@
   },
   "notices": [
     {
+      "note": "Live scores pick up again by themselves after an interruption, in an open game too.",
+      "title": { "en": "Live scores that keep going", "de": "Live-Stände, die weiterlaufen" },
+      "body": { "de": "Nach einer Unterbrechung laufen die Live-Stände von selbst weiter, auch in einem geöffneten Spiel." },
+      "href": "/"
+    },
+    {
+      "note": "A week or a past season that didn't load says so now, and Refresh fetches it.",
+      "title": { "en": "Refresh fetches what's missing", "de": "Aktualisieren holt, was fehlt" },
+      "body": { "de": "Lädt eine Woche oder eine frühere Saison nicht, steht das jetzt da, und Aktualisieren holt sie nach." },
+      "href": "/week"
+    },
+    {
       "note": "Which games run on RTL and RTL+ is hidden now, unless you turn it on in Settings.",
       "title": { "en": "RTL and RTL+: your choice", "de": "RTL und RTL+: deine Wahl" },
       "body": { "de": "Welche Spiele auf RTL und RTL+ laufen, siehst du jetzt nur noch, wenn du es in den Einstellungen einschaltest." },

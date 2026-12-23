@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { REFRESH_URL, SNAPSHOT_URL, STREAM_URL, seasonUrl } from "../lib/api";
+import { isTable } from "../lib/savedTable";
 import type { ConnectionState, Snapshot } from "../lib/types";
 
 interface Loaded {
@@ -42,14 +43,16 @@ const CACHE_KEY = "clinch-snapshot-v1";
 const MIN_REFRESH_MS = 700;
 const REFRESH_FADE_MS = 260;
 
+/** The wait before a refused stream is asked for again: twice as long each time, up to the second number. */
+const RETRY_MS = 2_000;
+const RETRY_MAX_MS = 60_000;
+
 function readCached(): Snapshot | null {
   try {
     const raw = window.localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Snapshot;
-    // Shape check, not trust: a payload from an older build could be missing
-    // anything, and half a table is worse than a skeleton.
-    return Array.isArray(parsed?.conferences) && parsed.conferences.length > 0 ? parsed : null;
+    const parsed: unknown = JSON.parse(raw);
+    return isTable(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -102,6 +105,8 @@ export function useSnapshot(season: number | null): {
     connection: "connecting",
   }));
   const gotStream = useRef(false);
+  /** Streams refused in a row, for the wait before the next one. */
+  const refused = useRef(0);
   const [refreshing, setRefreshing] = useState(false);
   const [refreshFading, setRefreshFading] = useState(false);
   /*
@@ -131,8 +136,9 @@ export function useSnapshot(season: number | null): {
     gotStream.current = false;
     fetch(SNAPSHOT_URL)
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: Snapshot | null) => {
-        if (cancelled || !data || gotStream.current) return;
+      .then((data: unknown) => {
+        // Offline this is the worker's copy, which can be an older build's too.
+        if (cancelled || !isTable(data) || gotStream.current) return;
         setLoaded((current) => ({ ...current, season: null, snapshot: data }));
         writeCached(data);
       })
@@ -140,6 +146,7 @@ export function useSnapshot(season: number | null): {
 
     const source = new EventSource(STREAM_URL);
     let stored = false;
+    let retry: ReturnType<typeof setTimeout> | undefined;
     source.onmessage = (event) => {
       gotStream.current = true;
       const snapshot = JSON.parse(event.data) as Snapshot;
@@ -152,9 +159,11 @@ export function useSnapshot(season: number | null): {
         writeCached(snapshot);
       }
     };
-    source.onopen = () =>
+    source.onopen = () => {
+      refused.current = 0;
       setLoaded((current) => ({ ...current, connection: "live" }));
-    source.onerror = () =>
+    };
+    source.onerror = () => {
       setLoaded((current) => ({
         ...current,
         connection: "offline",
@@ -162,9 +171,20 @@ export function useSnapshot(season: number | null): {
         // already has a banner for exactly this.
         snapshot: current.snapshot ? { ...current.snapshot, stale: true } : null,
       }));
+      // A dropped connection the browser takes up again by itself. An *answer*
+      // that isn't a stream — the 502 while the server restarts, on every
+      // deploy — ends the EventSource for good, so the next one is up to us.
+      if (source.readyState === EventSource.CLOSED) {
+        retry = setTimeout(
+          () => setAttempt((n) => n + 1),
+          Math.min(RETRY_MS * 2 ** refused.current++, RETRY_MAX_MS),
+        );
+      }
+    };
 
     return () => {
       cancelled = true;
+      clearTimeout(retry);
       source.close();
     };
   }, [season, attempt]);
@@ -211,7 +231,12 @@ export function useSnapshot(season: number | null): {
    */
   const refresh = useCallback(
     ({ silent = false }: { silent?: boolean } = {}) => {
-    if (season !== null) return;
+    if (season !== null) {
+      // A finished season has nothing newer. Asked for here it didn't load.
+      setLoaded({ season, snapshot: null, connection: "connecting" });
+      setAttempt((n) => n + 1);
+      return;
+    }
     const startedAt = Date.now();
     if (!silent) {
       setRefreshFading(false);

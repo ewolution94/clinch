@@ -172,6 +172,7 @@ export const STRINGS = {
     loadingLeague: "Loading the league",
     loadingWeek: "Loading week",
     loadingGame: "Loading game detail",
+    weekFailed: "Couldn't load this week",
     cantReach: "Can't reach the server",
     retrying: "RETRYING",
     staleData:
@@ -451,6 +452,7 @@ export const STRINGS = {
     loadingLeague: "Liga wird geladen",
     loadingWeek: "Woche wird geladen",
     loadingGame: "Spieldetails werden geladen",
+    weekFailed: "Diese Woche konnte nicht geladen werden",
     cantReach: "Server nicht erreichbar",
     retrying: "NEUER VERSUCH",
     staleData:

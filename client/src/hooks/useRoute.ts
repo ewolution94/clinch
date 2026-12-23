@@ -70,7 +70,8 @@ function search(season: number | null, game?: string | null): string {
 
 export interface Router {
   route: Route;
-  navigate: (next: Route) => void;
+  /** `replace`: instead of the page on screen, not after it. */
+  navigate: (next: Route, replace?: boolean) => void;
   /** The `/week/<slug>` segment, if any — resolved against the calendar. */
   weekSlug: string | null;
   openWeek: (slug: string) => void;
@@ -129,8 +130,10 @@ export function useRoute(): Router {
     };
   }, []);
 
-  const navigate = useCallback((next: Route) => {
-    window.history.pushState({}, "", `${PATHS[next]}${search(readSeason())}`);
+  const navigate = useCallback((next: Route, replace = false) => {
+    const url = `${PATHS[next]}${search(readSeason())}`;
+    if (replace) window.history.replaceState({}, "", url);
+    else window.history.pushState({}, "", url);
     setRoute(next);
     setGame(null);
     setWeekSlug(null);

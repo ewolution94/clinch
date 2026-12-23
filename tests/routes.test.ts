@@ -17,6 +17,12 @@ describe("which view a path is", () => {
     }
   });
 
+  it("reads nothing from a week cut off inside a %-code, instead of throwing", () => {
+    // This runs while the app starts: a throw left the page empty.
+    assert.equal(parseRoute("/week/%E0%A4%A"), "week");
+    assert.equal(parseWeekSlug("/week/%E0%A4%A"), null);
+  });
+
   it("keeps the view when the path carries a segment", () => {
     assert.equal(parseRoute("/week/14"), "week");
     assert.equal(parseRoute("/week/super-bowl"), "week");
