@@ -8,6 +8,12 @@
   },
   "notices": [
     {
+      "note": "Team logos are there right away when you switch tabs, instead of popping in late.",
+      "title": { "en": "Logos right on time", "de": "Logos ohne Verzögerung" },
+      "body": { "de": "Beim Wechseln der Reiter sind die Teamlogos sofort da, statt erst kurz danach zu erscheinen." },
+      "href": "/"
+    },
+    {
       "note": "Your favourite team's ranks in Stats read as places, like 11th.",
       "title": { "en": "Ranks you can read", "de": "Plätze auf einen Blick" },
       "body": { "de": "Die Platzierungen deines Lieblingsteams in den Statistiken stehen jetzt als Plätze da, etwa 11." },

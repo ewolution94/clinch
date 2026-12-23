@@ -7,6 +7,7 @@ import { PlayoffColumn } from "./components/PlayoffColumn";
 import { BracketTree } from "./components/BracketTree";
 import { WeekGames } from "./components/WeekGames";
 import { teamMap } from "./lib/teams";
+import { warmLogos } from "./lib/logos";
 import { AccentProvider } from "./lib/accents";
 import {
   SettingsProvider,
@@ -250,6 +251,10 @@ function Clinch() {
     }
     return () => window.cancelIdleCallback?.(idle);
   }, []);
+
+  // Once the first screen has its own logos, fetch the rest for the other tabs.
+  const loaded = snapshot !== null;
+  useEffect(() => (loaded ? warmLogos() : undefined), [loaded]);
 
   const onOpenGame = useCallback(
     async (id: string) => {

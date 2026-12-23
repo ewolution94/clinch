@@ -69,8 +69,8 @@ const GAME_JSON = /^\/api\/game\/\d+$/;
  * HTML is cached until the reader comes back online at least once, and the
  * app would open to an unstyled page.
  *
- * Logos are left to runtime caching: there are 32 of them, only a few are on
- * screen at a time, and they are not worth a quarter of a megabyte on install.
+ * Logos are left to runtime caching: the page asks for all 32 once its first
+ * screen is up (lib/logos.ts), so they don't hold up the install.
  */
 async function precacheShell() {
   const cache = await caches.open(SHELL);

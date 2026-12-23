@@ -67,7 +67,10 @@ export function TeamLogo({
         width={size}
         height={size}
         loading={eager ? "eager" : "lazy"}
-        decoding="async"
+        // Lazy, so the logos on screen never queue behind the ones below it;
+        // lib/logos.ts fetches the rest afterwards. Decoded with the row, or the
+        // empty disc shows first and the mark pops in after it.
+        decoding="sync"
         className="relative h-full w-full object-contain"
         style={{ padding: pad }}
       />

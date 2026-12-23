@@ -491,6 +491,13 @@ short. For what the app does and how it's built, see `README.md`.
 - **Fonts and logos are served locally** (two variable woff2 files, 32 webp
   marks, ~290 kB total). The page makes no third-party requests — no Google
   Fonts, no ESPN CDN hotlinking.
+- **Logos load lazily, and the page fetches all 32 once the first screen is up**
+  (`lib/logos.ts`). Lazy alone left every tab's new marks a round trip late.
+  Loading them all eagerly was measured and is worse: in WebKit at 200 ms
+  latency (over HTTP/1.1) the first screen's marks went from 0.23 s to 0.74 s
+  behind their rows. The fetch waits for the service worker to take over,
+  because marks fetched before that are fetched again for the next tab. Still
+  not part of the worker's install, which stays small.
 - **The offline shell is a service worker, and it is network-first on purpose.**
   `client/public/sw.js`. Installed to a home screen the app looked like an app
   but opened like a website — a blank screen until the network answered. Three
