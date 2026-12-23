@@ -105,6 +105,10 @@ short. For what the app does and how it's built, see `README.md`.
   listings covering its day were actually published; a failed or out-of-horizon
   fetch is `unknown`. Collapsing these to a boolean is the one change that would
   make the feature dishonest — don't.
+- **German TV is off until the reader turns it on** (`germanTv`, 2026-12-23, the
+  user's call). It covers everything that names RTL: the badges, the week's band
+  with its filter, and the calendar entry (`tv=off`). `tvOnly` is kept but does
+  nothing while it's off, or a week would be filtered with no control in sight.
 - **Broadcast matching is on the team pair, never the separator.** German
   listings write home-first with a dash ("Bills – Lions") and away-first with
   "at" ("Giants at Rams"), both in the same week. `teamsInTitle()` scans for all

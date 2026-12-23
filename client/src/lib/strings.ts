@@ -283,6 +283,8 @@ export const STRINGS = {
     defaultConference: "Default conference",
     defaultConferenceHint: "Which one the standings show first on a phone.",
     conferenceLast: "Last one I picked",
+    germanTv: "Games on RTL and RTL+",
+    germanTvHint: "Marks the games German TV shows, and lets the schedule show only those.",
     motion: "Motion",
     motionSystem: "Default",
     motionFull: "Full",
@@ -565,6 +567,8 @@ export const STRINGS = {
     motionSystem: "Standard",
     motionFull: "Voll",
     motionReduced: "Reduziert",
+    germanTv: "Spiele auf RTL und RTL+",
+    germanTvHint: "Markiert Spiele, die im deutschen Fernsehen laufen, und der Spielplan kann nur diese zeigen.",
     motionHint: "Standard folgt der Einstellung deines Geräts.",
     motionOverridesCreative:
       "Bewegung steht auf reduziert — Kreativ behält seine Farben, bleibt aber ruhig.",

@@ -316,6 +316,9 @@ function venuePlace(
  */
 function CalendarLinks({ gameId, lang }: { gameId: string; lang: Lang }) {
   const t = useStrings();
+  // The server names the channel in the entry unless told not to.
+  const { germanTv } = useSettings().settings;
+  const query = `lang=${lang}${germanTv ? "" : "&tv=off"}`;
   // A .ics tap can look like nothing happened — the browser files it away
   // silently. We can't see whether it landed, so say where to look.
   const [fileTapped, setFileTapped] = useState(false);
@@ -325,7 +328,7 @@ function CalendarLinks({ gameId, lang }: { gameId: string; lang: Lang }) {
     <div className="mt-0.5 hidden flex-col gap-2 xl:flex">
       <div className="flex flex-wrap items-center gap-2">
         <a
-          href={`/api/game/${gameId}/calendar.ics?lang=${lang}`}
+          href={`/api/game/${gameId}/calendar.ics?${query}`}
           onClick={() => setFileTapped(true)}
           className={clsx(
             pill,
@@ -348,7 +351,7 @@ function CalendarLinks({ gameId, lang }: { gameId: string; lang: Lang }) {
           {t.addToCalendar}
         </a>
         <a
-          href={`/api/game/${gameId}/google-calendar?lang=${lang}`}
+          href={`/api/game/${gameId}/google-calendar?${query}`}
           target="_blank"
           rel="noopener"
           className={clsx(

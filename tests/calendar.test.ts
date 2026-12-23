@@ -123,6 +123,12 @@ describe("the event", () => {
     assert.match(without.description, /Gillette Stadium, Foxborough/);
   });
 
+  it("leaves the channel out for a reader who has German TV switched off", () => {
+    const event = build({ game: confirmed("RTL", "2026-09-27T16:45:00Z"), germanTv: false });
+    assert.equal(event.location, "Gillette Stadium, Foxborough");
+    assert.doesNotMatch(event.description, /RTL/);
+  });
+
   it("names the country for a game played abroad", () => {
     const munich = build({
       detail: detail({

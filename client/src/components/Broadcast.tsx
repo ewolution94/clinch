@@ -6,11 +6,14 @@
  * not picked yet; or there is nothing to say. The third case stays silent —
  * sixteen "not on TV" labels would drown the four that matter, and the band at
  * the top of the week already accounts for the whole set.
+ *
+ * All of it is off until Settings turns it on (`germanTv`): it only helps a
+ * reader in Germany who has RTL.
  */
 import { clsx } from "clsx";
 
 import type { GameBroadcast, WeekBroadcasts } from "../lib/types";
-import { useStrings } from "../lib/useSettings";
+import { useSettings, useStrings } from "../lib/useSettings";
 
 function startLabel(iso: string): string {
   const date = new Date(iso);
@@ -27,7 +30,8 @@ export function BroadcastBadge({
 }: {
   broadcast: GameBroadcast | undefined;
 }) {
-  if (!broadcast) return null;
+  const { germanTv } = useSettings().settings;
+  if (!broadcast || !germanTv) return null;
 
   if (broadcast.status === "confirmed" && broadcast.slots.length > 0) {
     const outlets = [...new Set(broadcast.slots.map((s) => s.outlet))];

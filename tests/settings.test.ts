@@ -37,6 +37,17 @@ afterEach(() => {
   delete global.window;
 });
 
+describe("German TV", () => {
+  it("is off until it is turned on, also for settings saved before it existed", () => {
+    withStorage(JSON.stringify({ tvOnly: true, favourite: "BUF" }));
+    const loaded = loadSettings();
+    assert.equal(loaded.germanTv, false);
+    assert.equal(loaded.tvOnly, true, "the filter is remembered for when it comes back");
+    saveSettings({ ...loaded, germanTv: true });
+    assert.equal(loadSettings().germanTv, true);
+  });
+});
+
 describe("loading preferences", () => {
   it("gives the defaults when nothing has been stored", () => {
     withStorage();

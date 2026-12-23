@@ -24,14 +24,24 @@ interface SettingsViewProps {
 function Row({
   label,
   hint,
+  inline = false,
   children,
 }: {
   label: string;
   hint?: string;
+  /** A control small enough to stay beside the text on a phone: a switch. */
+  inline?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col gap-2 border-b border-line-soft py-3.5 last:border-b-0 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+    <div
+      className={clsx(
+        "flex border-b border-line-soft py-3.5 last:border-b-0 sm:gap-6",
+        inline
+          ? "items-center justify-between gap-4"
+          : "flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
+      )}
+    >
       <div className="min-w-0">
         <div className="font-display text-[14.5px] font-semibold text-paper">
           {label}
@@ -279,6 +289,15 @@ export function SettingsView({ conferences }: SettingsViewProps) {
               { id: "NFC", label: "NFC" },
               { id: "last", label: t.conferenceLast },
             ]}
+          />
+        </Row>
+
+        <Row label={t.germanTv} hint={t.germanTvHint} inline>
+          <ewo-switch
+            aria-label={t.germanTv}
+            tone="accent"
+            checked={settings.germanTv}
+            onchange={(event) => set("germanTv", event.detail.checked)}
           />
         </Row>
 

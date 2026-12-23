@@ -43,7 +43,8 @@ teams are in the field, which are chasing it, and which are already out.
   [How the schedule is made](#how-the-schedule-is-made).
 - **Whether you can actually watch it** — every upcoming game on the schedule
   says whether it's on **RTL** or **RTL+**, the German outlets this is built
-  for, and one switch narrows the week to just those. See
+  for, and one switch narrows the week to just those. Off until you turn it on in
+  Settings. See
   [Can I watch this?](#can-i-watch-this).
 - **Your team, starred** — pick a favourite in settings and it's marked in every
   view, its card edged in its colour, and its game leads the schedule and the
@@ -90,7 +91,7 @@ on a phone rather than abbreviating them down to fit.
 | `/playoffs` | In the Field | Seeds 1–7, the cut line, everyone still chasing it ranked by games back, and the eliminated. |
 | `/bracket` | Playoffs | The tournament tree, seeded on today's standings and playable. |
 | `/stats`, `/stats/teams`, `/stats/season` | Stats | The regular season's leaders in twelve stats, all 32 teams ranked in ten under a map of attack against defence, and the season in eight numbers. |
-| `/settings` | Settings | Theme, language, favourite team, which tabs to show, which view to open on, default conference and motion. |
+| `/settings` | Settings | Theme, language, favourite team, which tabs to show, which view to open on, default conference, games on German TV and motion. |
 
 Any of them takes `?season=2023` and shows that finished season instead — see
 [The archive](#the-archive).
@@ -345,8 +346,9 @@ team has played once.
 
 Clinch is read from Germany, where the NFL is not on one channel you can assume.
 **RTL** shows a handful of games a week on free TV and **RTL+** adds one more,
-and which games those are changes every week. So every upcoming game on the
-schedule carries the answer.
+and which games those are changes every week. So with **Games on RTL and RTL+** switched on in
+[Settings](#settings) (it starts off), every upcoming game on the schedule
+carries the answer.
 
 ESPN can't help here — its `geoBroadcasts` are `region: "us"` without exception —
 so this comes from German TV listings instead, matched back to the game.
@@ -389,6 +391,7 @@ no account to sign in to.
 | **Tabs** | Which views the bar offers. Settings always stays, a link to a hidden view still opens it, and a view added later starts switched on. |
 | **Opens on** | Which view you land on, including "where I left off". A shared link always wins over this. |
 | **Default conference** | Which one the standings show first on a phone. |
+| **Games on RTL and RTL+** | Off by default. The TV badges, the band and filter on the week, and the channel in a calendar entry. |
 | **Motion** | System, Full, or Reduced. |
 
 Two of these are load-bearing rather than cosmetic:

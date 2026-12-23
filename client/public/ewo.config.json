@@ -8,6 +8,12 @@
   },
   "notices": [
     {
+      "note": "Which games run on RTL and RTL+ is hidden now, unless you turn it on in Settings.",
+      "title": { "en": "RTL and RTL+: your choice", "de": "RTL und RTL+: deine Wahl" },
+      "body": { "de": "Welche Spiele auf RTL und RTL+ laufen, siehst du jetzt nur noch, wenn du es in den Einstellungen einschaltest." },
+      "href": "/settings"
+    },
+    {
       "note": "Team logos are there right away when you switch tabs, instead of popping in late.",
       "title": { "en": "Logos right on time", "de": "Logos ohne Verzögerung" },
       "body": { "de": "Beim Wechseln der Reiter sind die Teamlogos sofort da, statt erst kurz danach zu erscheinen." },

@@ -46,6 +46,8 @@ export interface Settings {
   motion: Motion;
   /** A team abbreviation, or null for none. Marked everywhere it appears. */
   favourite: string | null;
+  /** RTL and RTL+: the badges, the week's TV band, the channel in calendar entries. */
+  germanTv: boolean;
   /** The week view's "only games on TV" filter, remembered between visits. */
   tvOnly: boolean;
   /** Fold games in progress into the standings, as if they ended now. */
@@ -64,6 +66,7 @@ export const DEFAULT_SETTINGS: Settings = {
   conference: "AFC",
   motion: "system",
   favourite: null,
+  germanTv: false,
   tvOnly: false,
   liveStandings: false,
   lastRoute: null,
@@ -108,6 +111,7 @@ function normalize(raw: unknown): Settings {
       typeof obj.favourite === "string" && /^[A-Z]{2,3}$/.test(obj.favourite)
         ? obj.favourite
         : null,
+    germanTv: obj.germanTv === true,
     tvOnly: obj.tvOnly === true,
     liveStandings: obj.liveStandings === true,
     // `== null` rather than `=== undefined`: JSON keeps a null, so a stored

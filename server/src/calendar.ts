@@ -91,19 +91,22 @@ export function gameEvent({
   game,
   lang,
   origin,
+  germanTv = true,
 }: {
   detail: GameDetail;
   /** The scoreboard entry, carrying the German broadcast when there is one. */
   game: ScoreboardGame | undefined;
   lang: "en" | "de";
   origin: string;
+  /** False leaves RTL and RTL+ out, for a reader who has them switched off. */
+  germanTv?: boolean;
 }): GameEvent {
   const copy = COPY[lang];
   const [away, home] = detail.teams;
   const start = Date.parse(detail.kickoff);
   const link = `${origin}/?game=${detail.id}`;
 
-  const broadcast = game?.broadcast;
+  const broadcast = germanTv ? game?.broadcast : undefined;
   const confirmed =
     broadcast?.status === "confirmed" && broadcast.slots.length > 0 ? broadcast : null;
   const outlets = confirmed ? [...new Set(confirmed.slots.map((s) => s.outlet))] : [];

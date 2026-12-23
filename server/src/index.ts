@@ -277,7 +277,9 @@ async function loadGameEvent(req: Request<{ id: string }>): Promise<GameEvent | 
       : null;
   const game = week?.games.find((g) => g.id === id);
   const origin = `${req.get("x-forwarded-proto") ?? req.protocol}://${req.get("host")}`;
-  return gameEvent({ detail, game, lang, origin });
+  // Off by default in the app's settings, so the entry leaves the channel out too.
+  const germanTv = req.query.tv !== "off";
+  return gameEvent({ detail, game, lang, origin, germanTv });
 }
 
 app.get("/api/game/:id/calendar.ics", async (req, res) => {

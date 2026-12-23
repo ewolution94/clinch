@@ -291,7 +291,7 @@ export function WeekView({
 
   const { settings, update } = useSettings();
   const { favourite } = settings;
-  const broadcasts = view?.broadcasts;
+  const broadcasts = settings.germanTv ? view?.broadcasts : undefined;
   // Only a week whose listings are out has anything to filter by; elsewhere the
   // remembered choice sits idle rather than emptying the page.
   const filterable =
