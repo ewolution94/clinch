@@ -74,7 +74,7 @@ export const SeedRow = memo(function SeedRow({
           {chasing ? <GamesBack value={team.gamesBack} /> : team.seed}
         </span>
         <span className="font-mono text-[11px] tracking-[0.12em] text-mist">
-          {chasing ? (team.gamesBack === 0 ? "LEVEL" : "BACK") : "SEED"}
+          {chasing ? (team.gamesBack === 0 ? t.levelCol : t.backCol) : t.seedCol}
         </span>
       </div>
 
@@ -97,7 +97,7 @@ export const SeedRow = memo(function SeedRow({
           >
             {chasing
               ? `${team.conference} ${team.division} · ${t[status.labelKey]}`
-              : `${role.label.toUpperCase()}${clinched ? " · CLINCHED" : ""}`}
+              : `${t[role.labelKey].toUpperCase()}${clinched ? ` · ${t.clinchedTag}` : ""}`}
           </span>
         </div>
 

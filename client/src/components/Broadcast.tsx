@@ -14,6 +14,7 @@ import { clsx } from "clsx";
 
 import type { GameBroadcast, WeekBroadcasts } from "../lib/types";
 import { useSettings, useStrings } from "../lib/useSettings";
+import { fill } from "../lib/strings";
 
 function startLabel(iso: string): string {
   const date = new Date(iso);
@@ -30,6 +31,7 @@ export function BroadcastBadge({
 }: {
   broadcast: GameBroadcast | undefined;
 }) {
+  const t = useStrings();
   const { germanTv } = useSettings().settings;
   if (!broadcast || !germanTv) return null;
 
@@ -41,7 +43,7 @@ export function BroadcastBadge({
     return (
       <span
         className="ml-auto flex h-[19px] shrink-0 items-center gap-1.5 rounded-full border border-jade/35 bg-jade/12 px-2 leading-none"
-        title={`Live on ${outlets.join(" and ")} from ${startLabel(earliest)}`}
+        title={fill(t.liveOn, { where: outlets.join(` ${t.and} `), time: startLabel(earliest) })}
       >
         <span className="h-1 w-1 shrink-0 rounded-full bg-jade" />
         <span className="mono-tabular text-[11px] font-semibold tracking-[0.08em] text-jade">
@@ -57,7 +59,7 @@ export function BroadcastBadge({
         className="ml-auto flex h-[19px] shrink-0 items-center rounded-full border border-dashed border-fog/25 px-2 leading-none"
         title={
           broadcast.contenders
-            ? `${broadcast.pendingOutlet ?? "RTL"} shows one of ${broadcast.contenders} games in this slot — not announced yet`
+            ? fill(t.oneOfSlot, { outlet: broadcast.pendingOutlet ?? "RTL", n: broadcast.contenders })
             : undefined
         }
       >

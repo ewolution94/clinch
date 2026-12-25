@@ -4,6 +4,7 @@ import { TeamLogo } from "./TeamLogo";
 import { STATUS_META } from "../lib/status";
 import { useStrings } from "../lib/useSettings";
 import type { ConferenceView } from "../lib/types";
+import { fill } from "../lib/strings";
 
 interface PlayoffColumnProps {
   conference: ConferenceView;
@@ -85,7 +86,7 @@ export const PlayoffColumn = memo(function PlayoffColumn({
       {eliminated.length > 0 && (
         <>
           <SectionLabel
-            hint={`${eliminated.length} TEAM${eliminated.length === 1 ? "" : "S"}`}
+            hint={eliminated.length === 1 ? t.teamCountOne : fill(t.teamCount, { n: eliminated.length })}
           >
             {t.eliminated}
           </SectionLabel>

@@ -1,3 +1,4 @@
+import type { Strings } from "./strings";
 import type { CalendarWeek } from "./types";
 
 /** `Week 5` → `5`; `Wild Card` → `wild-card`. Readable and linkable. */
@@ -55,6 +56,7 @@ export function relativeLabel(
   calendar: CalendarWeek[],
   target: CalendarWeek,
   current: CalendarWeek,
+  t: Strings,
 ): string | null {
   const at = (entry: CalendarWeek) =>
     calendar.findIndex(
@@ -66,8 +68,8 @@ export function relativeLabel(
 
   const delta = to - from;
   if (delta === 0) return null;
-  if (delta === 1) return "next week";
-  if (delta === -1) return "last week";
+  if (delta === 1) return t.nextWeek;
+  if (delta === -1) return t.lastWeek;
   const n = Math.abs(delta);
-  return delta > 0 ? `${n} weeks ahead` : `${n} weeks back`;
+  return delta > 0 ? `${n} ${t.weeksAhead}` : `${n} ${t.weeksBack}`;
 }

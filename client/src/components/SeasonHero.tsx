@@ -2,6 +2,8 @@ import { memo } from "react";
 import { TeamLogo } from "./TeamLogo";
 import { TeamWatermark } from "./TeamWatermark";
 import type { Snapshot, TeamEntry } from "../lib/types";
+import { fill } from "../lib/strings";
+import { useStrings } from "../lib/useSettings";
 
 interface SeasonHeroProps {
   snapshot: Snapshot;
@@ -22,6 +24,7 @@ function TopSeed({
   team: TeamEntry;
   conference: string;
 }) {
+  const t = useStrings();
   return (
     <div
       className="relative flex flex-1 items-center gap-3 overflow-hidden rounded-xl border border-line/70 px-3 py-2.5 sm:gap-4 sm:px-4 sm:py-3"
@@ -36,7 +39,7 @@ function TopSeed({
           className="font-mono text-[11.5px] tracking-[0.2em]"
           style={{ color: team.accent }}
         >
-          {conference} NO. 1 SEED
+          {fill(t.topSeed, { conference })}
         </span>
         <span className="mt-1 truncate font-display text-[18.5px] font-bold tracking-tight text-paper sm:text-[21px]">
           {team.name}
@@ -57,6 +60,7 @@ function TopSeed({
 export const SeasonHero = memo(function SeasonHero({
   snapshot,
 }: SeasonHeroProps) {
+  const t = useStrings();
   const afc = snapshot.conferences.find((c) => c.id === "AFC")?.seeds[0];
   const nfc = snapshot.conferences.find((c) => c.id === "NFC")?.seeds[0];
   const played = snapshot.week.number;
@@ -91,7 +95,7 @@ export const SeasonHero = memo(function SeasonHero({
           <div className="flex items-baseline gap-2.5">
             <h1 className="font-display text-[clamp(38px,9vw,76px)] leading-[0.85] font-bold tracking-[-0.045em] text-paper">
               {snapshot.season.type === 2
-                ? `WEEK ${played}`
+                ? `${t.weekWord} ${played}`.toUpperCase()
                 : snapshot.week.label.toUpperCase()}
             </h1>
             <span className="mono-tabular text-[15.5px] text-mist">

@@ -115,17 +115,17 @@ describe("with nothing played and nothing picked", () => {
 
     assert.equal(afc.divisional[0].home?.abbr, "DEN");
     assert.equal(afc.divisional[0].away, null);
-    assert.equal(afc.divisional[0].awaySource, "Lowest survivor");
+    assert.equal(afc.divisional[0].awaySource, "sourceLowest");
   });
 
   it("says where every empty slot's team will come from", () => {
     const { all, afc } = bracket();
 
-    assert.equal(afc.divisional[1].homeSource, "Wild card winner");
-    assert.equal(afc.championship?.homeSource, "Winner of Game 4");
-    assert.equal(afc.championship?.awaySource, "Winner of Game 5");
-    assert.equal(all.superBowl?.homeSource, "AFC champion");
-    assert.equal(all.superBowl?.awaySource, "NFC champion");
+    assert.equal(afc.divisional[1].homeSource, "sourceWildCard");
+    assert.equal(afc.championship?.homeSource, "sourceGame4");
+    assert.equal(afc.championship?.awaySource, "sourceGame5");
+    assert.equal(all.superBowl?.homeSource, "sourceAfc");
+    assert.equal(all.superBowl?.awaySource, "sourceNfc");
   });
 });
 

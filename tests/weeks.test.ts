@@ -7,8 +7,11 @@
 import { describe, it, mock, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { currentWeek, findBySlug, relativeLabel, weekSlug } from "../client/src/lib/weeks.js";
+import { stringsFor } from "../client/src/lib/strings.js";
 import { describeError } from "../server/src/describeError.js";
 import type { CalendarWeek } from "../client/src/lib/types.js";
+
+const EN = stringsFor("en");
 
 /** A season as ESPN gives it: 18 regular weeks, then the postseason from 1. */
 const CALENDAR: CalendarWeek[] = [
@@ -77,36 +80,36 @@ describe("which week the league is on", () => {
 
 describe("how a browsed week is labelled", () => {
   it("says nothing about the week you are already on", () => {
-    assert.equal(relativeLabel(CALENDAR, at(2, 5), at(2, 5)), null);
+    assert.equal(relativeLabel(CALENDAR, at(2, 5), at(2, 5), EN), null);
   });
 
   it("names the neighbours", () => {
-    assert.equal(relativeLabel(CALENDAR, at(2, 6), at(2, 5)), "next week");
-    assert.equal(relativeLabel(CALENDAR, at(2, 4), at(2, 5)), "last week");
+    assert.equal(relativeLabel(CALENDAR, at(2, 6), at(2, 5), EN), "next week");
+    assert.equal(relativeLabel(CALENDAR, at(2, 4), at(2, 5), EN), "last week");
   });
 
   it("counts the rest", () => {
-    assert.equal(relativeLabel(CALENDAR, at(2, 8), at(2, 5)), "3 weeks ahead");
-    assert.equal(relativeLabel(CALENDAR, at(2, 2), at(2, 5)), "3 weeks back");
+    assert.equal(relativeLabel(CALENDAR, at(2, 8), at(2, 5), EN), "3 weeks ahead");
+    assert.equal(relativeLabel(CALENDAR, at(2, 2), at(2, 5), EN), "3 weeks back");
   });
 
   it("counts calendar positions across the postseason, not week numbers", () => {
     // The postseason restarts at week 1, so arithmetic on the numbers said the
     // Wild Card round was "100 weeks ahead" of week 18.
-    assert.equal(relativeLabel(CALENDAR, at(3, 1), at(2, 18)), "next week");
-    assert.equal(relativeLabel(CALENDAR, at(3, 1), at(2, 16)), "3 weeks ahead");
-    assert.equal(relativeLabel(CALENDAR, at(2, 18), at(3, 2)), "2 weeks back");
+    assert.equal(relativeLabel(CALENDAR, at(3, 1), at(2, 18), EN), "next week");
+    assert.equal(relativeLabel(CALENDAR, at(3, 1), at(2, 16), EN), "3 weeks ahead");
+    assert.equal(relativeLabel(CALENDAR, at(2, 18), at(3, 2), EN), "2 weeks back");
   });
 
   it("counts the Super Bowl as one week on, though it is numbered 5", () => {
     // Week 4 is the Pro Bowl and is not in the calendar at all.
-    assert.equal(relativeLabel(CALENDAR, at(3, 5), at(3, 3)), "next week");
+    assert.equal(relativeLabel(CALENDAR, at(3, 5), at(3, 3), EN), "next week");
   });
 
   it("says nothing when a week is not in this calendar", () => {
     const stranger: CalendarWeek = { seasonType: 2, week: 42, label: "Week 42", startDate: "", endDate: "" };
-    assert.equal(relativeLabel(CALENDAR, stranger, at(2, 5)), null);
-    assert.equal(relativeLabel(CALENDAR, at(2, 5), stranger), null);
+    assert.equal(relativeLabel(CALENDAR, stranger, at(2, 5), EN), null);
+    assert.equal(relativeLabel(CALENDAR, at(2, 5), stranger, EN), null);
   });
 });
 

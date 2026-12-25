@@ -8,6 +8,18 @@
   },
   "notices": [
     {
+      "note": "Your bracket picks stay on this device now, and two open tabs share them.",
+      "title": { "en": "Your bracket picks stay", "de": "Deine Playoff-Tipps bleiben" },
+      "body": { "de": "Deine Tipps im Playoff-Bracket bleiben jetzt auf diesem Gerät gespeichert, auch in zwei offenen Tabs." },
+      "href": "/bracket"
+    },
+    {
+      "note": "German is German throughout now, from the bracket to a game's numbers.",
+      "title": { "en": "German throughout", "de": "Jetzt durchgehend auf Deutsch" },
+      "body": { "de": "Playoffs, Spieldetails und Erklärungen sind jetzt komplett auf Deutsch. Die Football-Begriffe bleiben, wie du sie kennst." },
+      "href": "/bracket"
+    },
+    {
       "note": "Live scores pick up again by themselves after an interruption, in an open game too.",
       "title": { "en": "Live scores that keep going", "de": "Live-Stände, die weiterlaufen" },
       "body": { "de": "Nach einer Unterbrechung laufen die Live-Stände von selbst weiter, auch in einem geöffneten Spiel." },

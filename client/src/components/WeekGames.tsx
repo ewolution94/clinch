@@ -4,8 +4,9 @@ import { TeamLogo } from "./TeamLogo";
 import { AbroadBadge, FavouriteStar } from "./Marks";
 import { edgeFadeMask, useOverflowEdges } from "../hooks/useOverflowEdges";
 import { formatKickoff } from "../lib/format";
-import { useFavourite, useLocale } from "../lib/useSettings";
+import { useFavourite, useLocale, useStrings } from "../lib/useSettings";
 import type { ScoreboardGame, TeamEntry } from "../lib/types";
+import { gameStatus } from "../lib/words";
 
 interface WeekGamesProps {
   games: ScoreboardGame[];
@@ -58,6 +59,7 @@ export const WeekGames = memo(function WeekGames({
   label,
   onOpenGame,
 }: WeekGamesProps) {
+  const t = useStrings();
   const locale = useLocale();
   const favourite = useFavourite();
   // The reader's own game leads the strip; the rest keep kickoff order.
@@ -82,7 +84,7 @@ export const WeekGames = memo(function WeekGames({
           {label.toUpperCase()}
         </h3>
         <span className="font-mono text-[12px] tracking-[0.12em] text-mist opacity-70">
-          {games.length} GAMES
+          {games.length} {t.games}
         </span>
       </div>
 
@@ -168,7 +170,7 @@ export const WeekGames = memo(function WeekGames({
                   >
                     {game.state === "pre"
                       ? formatKickoff(game.kickoff, locale)
-                      : game.statusDetail || (final ? "Final" : "")}
+                      : gameStatus(game.statusDetail || (final ? "Final" : ""), t)}
                   </span>
                   <span className="ml-auto">
                     <AbroadBadge abroad={game.abroad} compact />

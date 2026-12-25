@@ -8,6 +8,7 @@ import { SeasonSelect } from "./SeasonSwitch";
 import type { Route } from "../hooks/useRoute";
 import type { Strings } from "../lib/strings";
 import type { ConnectionState, Snapshot } from "../lib/types";
+import { weekName } from "../lib/words";
 
 /**
  * "There is more this way."
@@ -123,7 +124,7 @@ export function Header({
 
   const live = snapshot?.live ?? false;
   const archived = snapshot?.archived ?? false;
-  const weekLabel = snapshot ? snapshot.week.label : "Loading";
+  const weekLabel = snapshot ? weekName(snapshot.week.label, t) : t.loading;
   const progress =
     snapshot && snapshot.week.number > 0
       ? snapshot.week.number / snapshot.week.total
@@ -219,10 +220,10 @@ export function Header({
                   )}
                 />
                 {connection === "live"
-                  ? "SYNCED"
+                  ? t.synced
                   : connection === "connecting"
-                    ? "SYNCING"
-                    : "OFFLINE"}
+                    ? t.syncing
+                    : t.offline}
               </span>
             )}
             </div>

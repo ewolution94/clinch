@@ -6,6 +6,8 @@ import type { BracketMatch } from "../lib/bracket";
 import { superBowlNumeral } from "../lib/format";
 import type { TeamEntry } from "../lib/types";
 import { useFavourite, useStrings } from "../lib/useSettings";
+import type { BracketSource } from "../lib/bracket";
+import { fill } from "../lib/strings";
 
 interface SuperBowlCardProps {
   match: BracketMatch | null;
@@ -26,19 +28,20 @@ function Contender({
 }: {
   team: TeamEntry | null;
   label: string;
-  source: string | null;
+  source: BracketSource;
   score: number | null;
   won: boolean;
   decided: boolean;
   compact: boolean;
   onPick: () => void;
 }) {
+  const t = useStrings();
   const favourite = useFavourite();
   if (!team) {
     return (
       <div className="flex h-[60px] items-center justify-center rounded-xl border border-dashed border-line/70">
         <span className="font-mono text-[12px] tracking-[0.14em] text-mist/60 uppercase">
-          {source || `${label} champion`}
+          {t[source || (label === "AFC" ? "sourceAfc" : "sourceNfc")]}
         </span>
       </div>
     );
@@ -49,7 +52,7 @@ function Contender({
       type="button"
       onClick={onPick}
       aria-pressed={won}
-      title={`Crown the ${team.location} ${team.name}`}
+      title={fill(t.crownTeam, { team: `${team.location} ${team.name}` })}
       className={clsx(
         "relative flex w-full items-center gap-2.5 overflow-hidden rounded-xl border px-2.5 transition-all",
         compact ? "h-[60px]" : "h-[64px]",
@@ -84,7 +87,7 @@ function Contender({
           )}
         </span>
         <span className="mono-tabular text-[13px] whitespace-nowrap text-fog opacity-80">
-          {score !== null ? `${score} pts` : team.record}
+          {score !== null ? fill(t.points, { n: score }) : team.record}
         </span>
       </span>
       {won && (
@@ -142,7 +145,7 @@ export function SuperBowlCard({
         <Contender
           team={match?.home ?? null}
           label="AFC"
-          source={match?.homeSource ?? null}
+          source={match?.homeSource ?? ""}
           score={match?.score?.home ?? null}
           won={decided && champion?.abbr === match?.home?.abbr}
           decided={decided}
@@ -152,14 +155,14 @@ export function SuperBowlCard({
         <div className="flex items-center gap-2">
           <span className="h-px flex-1 bg-line" />
           <span className="font-mono text-[11.5px] tracking-[0.2em] text-mist">
-            NEUTRAL SITE
+            {t.neutralSite}
           </span>
           <span className="h-px flex-1 bg-line" />
         </div>
         <Contender
           team={match?.away ?? null}
           label="NFC"
-          source={match?.awaySource ?? null}
+          source={match?.awaySource ?? ""}
           score={match?.score?.away ?? null}
           won={decided && champion?.abbr === match?.away?.abbr}
           decided={decided}
@@ -172,12 +175,12 @@ export function SuperBowlCard({
         {champion ? (
           <span className="text-gold">
             {champion.location.toUpperCase()} {champion.name.toUpperCase()}
-            {match?.decidedBy === "pick" ? " — YOUR PICK" : " — CHAMPIONS"}
+            {` — ${match?.decidedBy === "pick" ? t.yourPick : t.champions}`}
           </span>
         ) : match?.home && match?.away ? (
-          "TAP A TEAM TO CROWN THEM"
+          t.tapToCrown
         ) : (
-          "WAITING ON BOTH CONFERENCES"
+          t.waitingBoth
         )}
       </p>
     </section>

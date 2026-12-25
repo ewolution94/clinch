@@ -4,6 +4,8 @@ import { FavouriteStar } from "./Marks";
 import type { BracketMatch } from "../lib/bracket";
 import type { TeamEntry } from "../lib/types";
 import { useFavourite, useStrings } from "../lib/useSettings";
+import type { BracketSource } from "../lib/bracket";
+import { fill } from "../lib/strings";
 
 interface BracketMatchCardProps {
   match: BracketMatch;
@@ -17,7 +19,7 @@ interface BracketMatchCardProps {
 
 interface SideProps {
   team: TeamEntry | null;
-  source: string | null;
+  source: BracketSource;
   score: number | null;
   won: boolean;
   lost: boolean;
@@ -39,6 +41,7 @@ function Side({
   onPick,
   reserveCorner,
 }: SideProps) {
+  const t = useStrings();
   const large = size === "lg";
   const height = large ? "h-12" : "h-9";
   const favourite = useFavourite();
@@ -54,7 +57,7 @@ function Side({
         )}
       >
         <span className="truncate font-mono text-[10.5px] tracking-[0.08em] whitespace-nowrap text-mist/55 uppercase">
-          {source || "TBD"}
+          {source ? t[source] : t.tbd}
         </span>
       </div>
     );
@@ -65,7 +68,7 @@ function Side({
       type="button"
       onClick={onPick}
       aria-pressed={won}
-      title={`Advance ${team.location} ${team.name}`}
+      title={fill(t.advanceTeam, { team: `${team.location} ${team.name}` })}
       className={clsx(
         "group/side relative flex w-full items-center gap-2 overflow-hidden px-2.5 transition-colors",
         height,
@@ -224,6 +227,7 @@ export function ByeCard({
   team: TeamEntry | null;
   mirrored?: boolean;
 }) {
+  const t = useStrings();
   const favouriteAbbr = useFavourite();
   if (!team) return null;
   const favourite = team.abbr === favouriteAbbr;
@@ -272,7 +276,7 @@ export function ByeCard({
         )}
       >
         <span className="font-mono text-[10.5px] tracking-[0.1em] whitespace-nowrap text-gold">
-          FIRST-ROUND BYE
+          {t.firstRoundBye}
         </span>
       </div>
     </div>

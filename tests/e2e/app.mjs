@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 const SETTINGS = 'clinch-settings-v1';
+const PICKS = 'clinch-picks-v1';
 /** What Settings holds once somebody has been through it. */
 const PICKED = { theme: 'light', lang: 'en', landing: 'last', hiddenTabs: ['bracket'], tabOrder: ['week', 'standings', 'team', 'playoffs', 'bracket', 'stats'], conference: 'last', motion: 'reduced', favourite: 'KC', germanTv: false, tvOnly: false, liveStandings: true, lastRoute: 'standings', lastConference: 'NFC' };
 /** A real table from a real Sunday, as the app keeps it for the next cold open. */
@@ -52,13 +53,13 @@ export default {
         if (localStorage.getItem(key) === null) localStorage.setItem(key, JSON.stringify({ lang, theme: matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark' }));
       } catch {}
     }, [SETTINGS, lang]),
-  // A long team name in Team Schedule ends in an ellipsis at 390 px; the short form only takes over below that.
-  layoutSkip: ['.truncate > span'],
   // What the console says when the server behind an open stream stops: on purpose in the update check.
-  quiet: [/ERR_INCOMPLETE_CHUNKED_ENCODING.*api\/stream/],
+  // And what WebKit calls a request the page left behind when the next address opened.
+  quiet: [/ERR_INCOMPLETE_CHUNKED_ENCODING.*api\/stream/, /localhost:\d+\/api\/\S+ due to access control checks/],
   storage: [
     { key: SETTINGS, page: 'settings', value: PICKED },
     { key: 'clinch-snapshot-v1', page: 'standings', value: TABLE },
+    { key: PICKS, page: 'bracket', value: { 2026: { 'AFC-WC1': 'KC', SB: 'SEA' }, 2025: { SB: 'KC' } } },
   ],
   sheets: [{ name: 'game', page: 'standings', opener: (page) => page.locator('main [data-game-id]').first(), phone: true }],
   setup: ({ base, folder }) => ({
@@ -231,6 +232,65 @@ export default {
       await page.getByText('YOUR PICK').first().waitFor();
       await page.getByRole('button', { name: /clear my picks/i }).click();
       await page.getByText('WAITING ON BOTH CONFERENCES').first().waitFor();
+    },
+    'the bracket: picks outlast the page, and two tabs add to one bracket': async (t) => {
+      const a = await t.page(t.PHONE);
+      await t.open(a, { path: '/bracket', ready: 'main h2' });
+      const b = await a.context().newPage();
+      await t.open(b, { path: '/bracket', ready: 'main h2' });
+      const advance = (page, n) => page.locator('main button[title^="Advance"]:visible').nth(n).click();
+      const picked = (page) => page.getByText('PICK', { exact: true }).filter({ visible: true }).count();
+      await advance(a, 0);
+      await t.until(async () => (await picked(b)) === 1, 'the pick to show in the other tab');
+      await advance(b, 4);
+      await t.until(async () => (await picked(a)) === 2, 'both picks in the first tab');
+      await a.locator('nav button', { hasText: 'Standings' }).click();
+      await a.locator('main [data-game-id]').first().waitFor();
+      await a.locator('nav button', { hasText: 'Playoffs' }).click();
+      await t.until(async () => (await picked(a)) === 2, 'the picks after coming back');
+      await b.getByRole('button', { name: /clear my picks/i }).click();
+      await t.until(async () => (await picked(a)) === 0, 'the picks to go in both tabs');
+      await a.reload();
+      await a.locator('main h2').waitFor();
+      assert.equal(await picked(a), 0);
+    },
+    'German has no English left in it': async (t) => {
+      const page = await t.page({ lang: 'de' });
+      const left = [];
+      const read = async (where) => {
+        const words = await page.evaluate(() => {
+          const said = [...document.querySelectorAll('body [title], body [aria-label]')].map((e) => `${e.title} ${e.ariaLabel ?? ''}`);
+          return `${document.body.innerText}\n${said.join('\n')}\n${document.title}`;
+        });
+        for (const line of words.split('\n')) if (/\b(week|the|of|teams? (still|numbers)|your|winner|synced|syncing|updated|games|schedule|standings|quarter|halftime|venue|stats|back|crown|advance|scored|final)\b/i.test(line)) left.push(`${where}: ${line.trim().slice(0, 90)}`);
+      };
+      for (const p of ['/', '/week/16', '/week/18', '/team/KC', '/playoffs', '/bracket', '/stats', '/settings', '/bracket?season=2025']) {
+        await t.open(page, { path: p, ready: 'main h1, main h2, main h3' });
+        // The tab's title follows the page by a frame.
+        await page.waitForFunction(() => document.documentElement.lang === 'de' && !/Week|Field/.test(document.title), null, { timeout: 3000 }).catch(() => {});
+        await read(p);
+      }
+      await t.open(page, { path: '/', ready: 'main [data-game-id]' });
+      for (const id of [LIVE_GAME, null]) {
+        await (id ? page.locator(`[data-game-id="${id}"]`) : page.locator('main [data-game-id]').last()).click();
+        await open(page).waitFor();
+        await page.waitForTimeout(600);
+        const folded = open(page).locator('button[aria-expanded="false"]');
+        while (await folded.count()) await folded.first().click();
+        await read(id ? 'live game' : 'game to come');
+        await page.keyboard.press('Escape');
+        await t.until(async () => !(await open(page).count()), 'the game to close');
+      }
+      assert.deepEqual([...new Set(left)], []);
+    },
+    'team schedule: the longest name is never cut off on a phone': async (t) => {
+      const page = await t.page(t.PHONE);
+      await t.open(page, { path: '/team/DAL', ready: 'main [data-game-id]' });
+      for (const width of [360, 375, 390, 414]) {
+        await page.setViewportSize({ width, height: 800 });
+        const cut = await page.evaluate(() => [...document.querySelectorAll('main [data-game-id] .truncate')].filter((e) => e.scrollWidth > e.clientWidth).map((e) => e.innerText));
+        assert.deepEqual(cut, [], `cut off at ${width}`);
+      }
     },
     'a past season: there and back, on the same view': async (t) => {
       const page = await t.page();

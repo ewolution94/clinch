@@ -91,12 +91,12 @@ export const STATUS_META: Record<PlayoffStatus, StatusMeta> = {
 export function seedRole(
   seed: number,
   divisionRank: number,
-): { label: string; color: string } {
+): { labelKey: TextKey; color: string } {
   if (seed > 7)
-    return { label: "Outside the field", color: "var(--color-mist)" };
+    return { labelKey: "roleOutside", color: "var(--color-mist)" };
   if (seed === 1)
-    return { label: "Bye + home field", color: "var(--color-gold)" };
+    return { labelKey: "roleBye", color: "var(--color-gold)" };
   if (divisionRank === 1)
-    return { label: "Division leader", color: "var(--color-brand)" };
-  return { label: "Wild card", color: "var(--color-jade)" };
+    return { labelKey: "roleLeader", color: "var(--color-brand)" };
+  return { labelKey: "roleWildCard", color: "var(--color-jade)" };
 }

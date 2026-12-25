@@ -90,6 +90,12 @@ short. For what the app does and how it's built, see `README.md`.
   Don't reintroduce a "complete the bracket" default; an empty slot is the
   honest state, and earlier screenshots showing a full tree in September are
   the behaviour that was removed.
+- **Bracket picks live in `clinch-picks-v1`, by season** (2026-12-26). They used to go with
+  the page. Each pick re-reads the stored ones and adds itself, so two tabs build one
+  bracket. A pick whose pairing has moved on shows nothing and doesn't count as one.
+- **ESPN's words are translated where they're shown, never where they arrive**
+  (`lib/words.ts`): week addresses and the live clock are read from the English. The
+  football terms stay English in German too; `tests/e2e` looks for anything else.
 - **Real playoff results come from ESPN `seasontype=3`** (weeks 1/2/3/5 —
   week 4 is the Pro Bowl). Only fetched once the regular season is over, since
   there is nothing to read before that. `snapshot.postseason` is empty all season

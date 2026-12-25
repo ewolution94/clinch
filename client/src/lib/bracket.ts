@@ -8,16 +8,19 @@ import type {
 
 export type { RoundId };
 
+/** Where an empty slot's team will come from, as the key of its words; "" where there is nothing to say. */
+export type BracketSource = "" | "sourceLowest" | "sourceWildCard" | "sourceGame4" | "sourceGame5" | "sourceAfc" | "sourceNfc";
+
 export interface BracketMatch {
   id: string;
   round: RoundId;
-  /** Game number within its conference, so slots can say "Winner of Game 5". */
+  /** Game number within its conference, so slots can say "sourceGame5". */
   number: number;
   home: TeamEntry | null;
   away: TeamEntry | null;
   /** Where an unfilled slot's team will come from. */
-  homeSource: string | null;
-  awaySource: string | null;
+  homeSource: BracketSource;
+  awaySource: BracketSource;
   winner: TeamEntry | null;
   /** Null while the game is unplayed and unpicked. */
   decidedBy: "played" | "pick" | null;
@@ -56,8 +59,8 @@ function blank(
   id: string,
   round: RoundId,
   number: number,
-  homeSource: string,
-  awaySource: string,
+  homeSource: BracketSource,
+  awaySource: BracketSource,
 ): BracketMatch {
   return {
     id,
@@ -205,15 +208,15 @@ function buildConference(
     divisional = [
       // Kept short: the bracket's divisional column is ~140px wide.
       {
-        ...blank(`${id}-DV1`, "divisional", 4, "", "Lowest survivor"),
+        ...blank(`${id}-DV1`, "divisional", 4, "", "sourceLowest"),
         home: bye,
       },
       blank(
         `${id}-DV2`,
         "divisional",
         5,
-        "Wild card winner",
-        "Wild card winner",
+        "sourceWildCard",
+        "sourceWildCard",
       ),
     ];
   }
@@ -228,8 +231,8 @@ function buildConference(
         `${id}-CF`,
         "championship",
         6,
-        "Winner of Game 4",
-        "Winner of Game 5",
+        "sourceGame4",
+        "sourceGame5",
       ),
       home: cfHome,
       away: cfAway,
@@ -260,7 +263,7 @@ export function buildBracket(
 
   const superBowl = settle(
     {
-      ...blank("SB", "superbowl", 7, "AFC champion", "NFC champion"),
+      ...blank("SB", "superbowl", 7, "sourceAfc", "sourceNfc"),
       home: afc,
       away: nfc,
     },

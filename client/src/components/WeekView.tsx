@@ -16,6 +16,8 @@ import type {
   Snapshot,
   TeamEntry,
 } from "../lib/types";
+import { fill } from "../lib/strings";
+import { gameStatus, weekName } from "../lib/words";
 
 interface WeekViewProps {
   snapshot: Snapshot;
@@ -40,9 +42,9 @@ function dayLabel(iso: string, locale: string, tbd: string): string {
   });
 }
 
-function kickoffLabel(game: ScoreboardGame, locale: string): string {
+function kickoffLabel(game: ScoreboardGame, locale: string, tbd: string): string {
   const date = new Date(game.kickoff);
-  if (Number.isNaN(date.getTime())) return "TBD";
+  if (Number.isNaN(date.getTime())) return tbd;
   return date.toLocaleTimeString(locale, {
     hour: "2-digit",
     minute: "2-digit",
@@ -67,6 +69,7 @@ function GameRow({
   favourite: string | null;
   onOpenGame: (id: string) => void;
 }) {
+  const t = useStrings();
   const locale = useLocale();
   const away = teams.get(game.away);
   const home = teams.get(game.home);
@@ -131,7 +134,7 @@ function GameRow({
       type="button"
       onClick={() => onOpenGame(game.id)}
       data-game-id={game.id}
-      aria-label={`${game.away} at ${game.home} — game detail`}
+      aria-label={fill(t.openGameAt, { away: game.away, home: game.home })}
       style={
         mineAccent
           ? {
@@ -160,8 +163,8 @@ function GameRow({
           )}
         >
           {game.state === "pre"
-            ? kickoffLabel(game, locale)
-            : game.statusDetail || "Final"}
+            ? kickoffLabel(game, locale, t.tbd)
+            : gameStatus(game.statusDetail || "Final", t)}
         </span>
         <AbroadBadge abroad={game.abroad} />
         <BroadcastBadge broadcast={game.broadcast} />
@@ -335,7 +338,7 @@ export function WeekView({
   }, [view, pinned, tvOnly]);
 
   if (!selected) return null;
-  const relative = now ? relativeLabel(calendar, selected, now) : null;
+  const relative = now ? relativeLabel(calendar, selected, now, t) : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -351,14 +354,14 @@ export function WeekView({
           />
           <div className="flex min-w-0 flex-1 flex-col items-center">
             <h2 className="font-display text-[clamp(24px,6vw,34px)] leading-none font-bold tracking-[-0.02em] text-paper">
-              {selected.label}
+              {weekName(selected.label, t)}
             </h2>
             <span className="mt-1.5 font-mono text-[11.5px] tracking-[0.14em] text-mist">
               {snapshot.archived
                 ? String(snapshot.season.year)
                 : relative
                   ? relative.toUpperCase()
-                  : "THIS WEEK"}
+                  : t.thisWeek}
             </span>
           </div>
           <WeekArrow
@@ -473,7 +476,7 @@ export function WeekView({
 
           {view && view.games.length === 0 && (
             <p className="rounded-xl border border-line bg-ink/40 px-4 py-6 text-center font-display text-[13px] text-mist">
-              No games scheduled yet for {selected.label}.
+              {fill(t.noGamesFor, { week: weekName(selected.label, t) })}
             </p>
           )}
 
@@ -561,7 +564,7 @@ function WeekArrow({
       onPointerEnter={() => target && onHover(target.seasonType, target.week)}
       aria-label={
         target
-          ? `Go to ${target.label}`
+          ? fill(t.goToWeek, { week: weekName(target.label, t) })
           : direction === "prev"
             ? t.noEarlierWeek
             : t.noLaterWeek

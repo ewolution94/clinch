@@ -166,7 +166,7 @@ export const TeamRow = memo(function TeamRow({
             <Detail label={t.pointsAgainst} value={String(team.pointsAgainst)} />
             <Detail label={t.pointDiff} value={formatDiff(team.pointDiff)} />
             <Detail label={t.winPct} value={formatPct(team.winPct)} />
-            <Detail label="Conf. seed" value={`#${team.seed}`} />
+            <Detail label={t.confSeed} value={`#${team.seed}`} />
 
             <div className="col-span-2 sm:col-span-4">
               <p className="font-mono text-[12px] tracking-[0.16em] text-mist">
@@ -182,7 +182,7 @@ export const TeamRow = memo(function TeamRow({
                   <span
                     key={game.id}
                     className="flex items-center gap-1.5 rounded-md border border-line bg-ink/60 px-1.5 py-1"
-                    title={`Week ${game.week}`}
+                    title={`${t.weekWord} ${game.week}`}
                   >
                     {game.result && <ResultPill result={game.result} />}
                     <span className="font-mono text-[13px] text-mist">

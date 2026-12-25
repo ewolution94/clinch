@@ -293,6 +293,96 @@ export const STRINGS = {
     motionHint: "Default follows your device's reduce-motion setting.",
     motionOverridesCreative:
       "Motion is set to reduced, so Creative keeps its palette but stays still.",
+
+    /* words that used to be English in both languages */
+    synced: "SYNCED",
+    syncing: "SYNCING",
+    offline: "OFFLINE",
+    loading: "Loading",
+    weekWord: "Week",
+    weekOf: "{week} OF {total}",
+    updatedAt: "UPDATED {time}",
+    topSeed: "{conference} NO. 1 SEED",
+    earlySeason:
+      "It's week {n} of {total} — nearly every team is still within a game of the cut, so the seeding below moves a lot each Sunday. It starts holding its shape around week 8.",
+    goToWeek: "Go to {week}",
+    noGamesFor: "No games scheduled yet for {week}.",
+    openGameAt: "{away} at {home} — game detail",
+    tbd: "TBD",
+    statusFinal: "Final",
+    statusHalftime: "Halftime",
+    statusEndOf: "End of {quarter}",
+    statusPostponed: "Postponed",
+    statusCanceled: "Canceled",
+    statusDelayed: "Delayed",
+    seedCol: "SEED",
+    levelCol: "LEVEL",
+    backCol: "BACK",
+    confSeed: "Conf. seed",
+    roleOutside: "Outside the field",
+    roleBye: "Bye + home field",
+    roleLeader: "Division leader",
+    roleWildCard: "Wild card",
+    clinchedTag: "CLINCHED",
+    teamCountOne: "1 TEAM",
+    teamCount: "{n} TEAMS",
+    liveOn: "Live on {where} from {time}",
+    and: "and",
+    oneOfSlot: "{outlet} shows one of {n} games in this slot — not announced yet",
+    legendTitle: "HOW THE NFL PLAYOFF FIELD WORKS",
+    legendRules: [
+      {
+        title: "Seven per conference",
+        body: "The four division winners take seeds 1–4, ranked by record. The three best records left over are the wild cards, seeds 5–7.",
+      },
+      {
+        title: "Winning your division beats a better record",
+        body: "A 9-8 division winner is seeded above a 12-5 wild card. That's why the standings and the seed order disagree so often.",
+      },
+      {
+        title: "Only the 1 seed rests",
+        body: "Seed 1 skips the wild card round and hosts every game it plays. Seeds 2–7 start the playoffs immediately: 2v7, 3v6, 4v5.",
+      },
+      {
+        title: "What the labels mean",
+        body: "Clinched and eliminated are only shown once the maths is settled — a clinched team cannot drop out even if it loses every remaining game, and an eliminated team cannot catch the 7 seed even if it wins them all.",
+      },
+    ],
+
+    /* bracket, the rest */
+    roadTo: "The road to {bowl}",
+    theSuperBowl: "the Super Bowl",
+    confTitle: "{conference} TITLE",
+    advanceTeam: "Advance {team}",
+    crownTeam: "Crown the {team}",
+    points: "{n} pts",
+    yourPick: "YOUR PICK",
+    champions: "CHAMPIONS",
+    tapToCrown: "TAP A TEAM TO CROWN THEM",
+    waitingBoth: "WAITING ON BOTH CONFERENCES",
+    firstRoundBye: "FIRST-ROUND BYE",
+    sourceLowest: "Lowest survivor",
+    sourceWildCard: "Wild card winner",
+    sourceGame4: "Winner of Game 4",
+    sourceGame5: "Winner of Game 5",
+    sourceAfc: "AFC champion",
+    sourceNfc: "NFC champion",
+
+    /* game detail, the rest */
+    kickoff: "KICKOFF",
+    line: "LINE",
+    venue: "VENUE",
+    howScored: "HOW IT WAS SCORED",
+    scoreCountOne: "1 SCORE",
+    scoreCount: "{n} SCORES",
+    standouts: "STANDOUTS",
+    teamNumbers: "TEAM NUMBERS",
+    statCount: "{n} STATS",
+    inAttendance: "{n} in attendance",
+    statTotalYards: "Total yards",
+    statTurnovers: "Turnovers",
+    statThirdDown: "3rd down",
+    statPossession: "Possession",
   },
 
   de: {
@@ -574,6 +664,96 @@ export const STRINGS = {
     motionHint: "Standard folgt der Einstellung deines Geräts.",
     motionOverridesCreative:
       "Bewegung steht auf reduziert — Kreativ behält seine Farben, bleibt aber ruhig.",
+
+    /* was in beiden Sprachen Englisch stand */
+    synced: "AKTUELL",
+    syncing: "VERBINDET",
+    offline: "OFFLINE",
+    loading: "Lädt",
+    weekWord: "Woche",
+    weekOf: "{week} VON {total}",
+    updatedAt: "STAND {time}",
+    topSeed: "{conference} SEED NR. 1",
+    earlySeason:
+      "Woche {n} von {total}: Fast jedes Team liegt noch höchstens ein Spiel neben dem Cut, darum verschiebt sich die Setzliste jeden Sonntag stark. Ab etwa Woche 8 nimmt sie Form an.",
+    goToWeek: "Zu {week}",
+    noGamesFor: "Für {week} sind noch keine Spiele angesetzt.",
+    openGameAt: "{away} bei {home} — Spieldetails",
+    tbd: "OFFEN",
+    statusFinal: "Endstand",
+    statusHalftime: "Halbzeit",
+    statusEndOf: "Ende {quarter}",
+    statusPostponed: "Verschoben",
+    statusCanceled: "Abgesagt",
+    statusDelayed: "Verzögert",
+    seedCol: "SEED",
+    levelCol: "GLEICH",
+    backCol: "ZURÜCK",
+    confSeed: "Conference-Seed",
+    roleOutside: "Nicht im Feld",
+    roleBye: "Bye + Heimrecht",
+    roleLeader: "Führt die Division",
+    roleWildCard: "Wild Card",
+    clinchedTag: "SICHER",
+    teamCountOne: "1 TEAM",
+    teamCount: "{n} TEAMS",
+    liveOn: "Live auf {where} ab {time}",
+    and: "und",
+    oneOfSlot: "{outlet} zeigt eins von {n} Spielen in diesem Slot — noch nicht bekannt, welches",
+    legendTitle: "SO KOMMT MAN IN DIE PLAYOFFS",
+    legendRules: [
+      {
+        title: "Sieben pro Conference",
+        body: "Die vier Division-Sieger bekommen die Seeds 1–4, nach Bilanz sortiert. Die drei besten übrigen Bilanzen sind die Wild Cards, Seeds 5–7.",
+      },
+      {
+        title: "Division-Sieg schlägt Bilanz",
+        body: "Ein Division-Sieger mit 9-8 steht vor einer Wild Card mit 12-5. Darum passen Tabelle und Setzliste so oft nicht zusammen.",
+      },
+      {
+        title: "Nur Seed 1 hat frei",
+        body: "Seed 1 überspringt die Wild Card Round und hat in jedem Spiel Heimrecht. Die Seeds 2–7 legen sofort los: 2 gegen 7, 3 gegen 6, 4 gegen 5.",
+      },
+      {
+        title: "Was die Labels heißen",
+        body: "„Sicher“ und „ausgeschieden“ stehen erst da, wenn es rechnerisch feststeht: Ein sicheres Team bleibt drin, selbst wenn es alles verliert. Ein ausgeschiedenes holt Seed 7 auch mit lauter Siegen nicht mehr ein.",
+      },
+    ],
+
+    /* Bracket, der Rest */
+    roadTo: "Der Weg zum {bowl}",
+    theSuperBowl: "Super Bowl",
+    confTitle: "{conference}-TITEL",
+    advanceTeam: "{team} weiterkommen lassen",
+    crownTeam: "{team} zum Champion machen",
+    points: "{n} Punkte",
+    yourPick: "DEIN TIPP",
+    champions: "CHAMPIONS",
+    tapToCrown: "TIPPE AUF DEINEN CHAMPION",
+    waitingBoth: "BEIDE CONFERENCES NOCH OFFEN",
+    firstRoundBye: "BYE IN RUNDE 1",
+    sourceLowest: "Letzter Seed",
+    sourceWildCard: "Wild-Card-Sieger",
+    sourceGame4: "Sieger Spiel 4",
+    sourceGame5: "Sieger Spiel 5",
+    sourceAfc: "AFC-Champion",
+    sourceNfc: "NFC-Champion",
+
+    /* Spieldetails, der Rest */
+    kickoff: "KICKOFF",
+    line: "WETTQUOTE",
+    venue: "STADION",
+    howScored: "SO FIELEN DIE PUNKTE",
+    scoreCountOne: "1 SCORE",
+    scoreCount: "{n} SCORES",
+    standouts: "BESTE SPIELER",
+    teamNumbers: "TEAM-WERTE",
+    statCount: "{n} WERTE",
+    inAttendance: "{n} Zuschauer",
+    statTotalYards: "Yards gesamt",
+    statTurnovers: "Turnovers",
+    statThirdDown: "3rd Down",
+    statPossession: "Ballbesitz",
   },
 } as const;
 
@@ -624,4 +804,9 @@ const COMPLETE: Record<Lang, Strings> = STRINGS;
 
 export function stringsFor(lang: Lang): Strings {
   return COMPLETE[lang];
+}
+
+/** A line with its {places} filled in. */
+export function fill(line: string, values: Record<string, string | number>): string {
+  return line.replace(/\{(\w+)\}/g, (whole, key: string) => String(values[key] ?? whole));
 }

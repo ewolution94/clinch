@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { clsx } from "clsx";
 import { BracketConnectors } from "./BracketConnectors";
 import { BracketMatchCard, ByeCard } from "./BracketMatchCard";
@@ -6,9 +6,10 @@ import { SuperBowlCard } from "./SuperBowlCard";
 import {
   buildBracket,
   type ConferenceBracket,
-  type Picks,
 } from "../lib/bracket";
+import { usePicks } from "../hooks/usePicks";
 import { superBowlNumeral } from "../lib/format";
+import { fill, type Strings } from "../lib/strings";
 import type { ConferenceView, Snapshot } from "../lib/types";
 import { useStrings } from "../lib/useSettings";
 
@@ -50,10 +51,10 @@ function RoundLabel({
 }
 
 function ReseedNote() {
+  const t = useStrings();
   return (
     <p className="mt-1 rounded-md border border-brand/25 bg-brand/8 px-2 py-1 text-center font-mono text-[11.5px] leading-relaxed tracking-[0.08em] text-brand">
-      RESEEDED — THE 1 SEED ALWAYS DRAWS THE LOWEST SURVIVOR, SO THESE LINES NO
-      LONGER MATCH
+      {t.reseeded}
     </p>
   );
 }
@@ -157,7 +158,7 @@ const COLUMNS =
 
 export function BracketTree({ snapshot, onOpenGame }: BracketTreeProps) {
   const t = useStrings();
-  const [picks, setPicks] = useState<Picks>({});
+  const { picks, pick: onPick, clear } = usePicks(snapshot.season.year);
 
   const bracket = useMemo(
     () => buildBracket(snapshot.conferences, snapshot.postseason, picks),
@@ -168,13 +169,12 @@ export function BracketTree({ snapshot, onOpenGame }: BracketTreeProps) {
   const afcView = snapshot.conferences.find((c) => c.id === "AFC");
   const nfcView = snapshot.conferences.find((c) => c.id === "NFC");
 
-  const onPick = useCallback((matchId: string, abbr: string) => {
-    setPicks((prev) =>
-      prev[matchId] === abbr ? prev : { ...prev, [matchId]: abbr },
-    );
-  }, []);
-
-  const hasPicks = Object.keys(picks).length > 0;
+  // A pick kept from an earlier week can belong to a pairing that no longer
+  // exists. It shows nothing then, so it doesn't count.
+  const hasPicks = [
+    bracket.superBowl,
+    ...bracket.conferences.flatMap((c) => [...c.wildcard, ...c.divisional, c.championship]),
+  ].some((match) => match?.decidedBy === "pick");
   if (!afc || !nfc || !afcView || !nfcView) return null;
 
   return (
@@ -182,19 +182,16 @@ export function BracketTree({ snapshot, onOpenGame }: BracketTreeProps) {
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-col gap-1">
           <h2 className="font-display text-[clamp(30px,5vw,46px)] leading-none font-bold tracking-[-0.03em] text-paper">
-            The road to {superBowlShort(snapshot.season.year)}
+            {fill(t.roadTo, { bowl: superBowlShort(snapshot.season.year, t) })}
           </h2>
           <p className="max-w-2xl font-display text-[14.5px] leading-relaxed text-mist">
-            The field as today&apos;s standings seed it. Later rounds stay empty
-            until the games are actually played — nothing here assumes a winner.
-            Tap a team to try a result of your own; the bracket reseeds after
-            every round, exactly like the NFL does.
+            {t.bracketIntro}
           </p>
         </div>
         {hasPicks && (
           <button
             type="button"
-            onClick={() => setPicks({})}
+            onClick={clear}
             className="shrink-0 rounded-full border border-brand/35 bg-brand/10 px-3.5 py-1.5 font-mono text-[13px] tracking-[0.14em] text-brand transition-colors hover:bg-brand/18"
           >
             {t.clearMyPicks}
@@ -234,11 +231,11 @@ export function BracketTree({ snapshot, onOpenGame }: BracketTreeProps) {
           <span />
           <RoundLabel>DIVISIONAL</RoundLabel>
           <span />
-          <RoundLabel>AFC TITLE</RoundLabel>
+          <RoundLabel>{fill(t.confTitle, { conference: "AFC" })}</RoundLabel>
           <span />
           <span />
           <span />
-          <RoundLabel>NFC TITLE</RoundLabel>
+          <RoundLabel>{fill(t.confTitle, { conference: "NFC" })}</RoundLabel>
           <span />
           <RoundLabel>DIVISIONAL</RoundLabel>
           <span />
@@ -377,7 +374,7 @@ export function BracketTree({ snapshot, onOpenGame }: BracketTreeProps) {
   );
 }
 
-function superBowlShort(seasonYear: number): string {
+function superBowlShort(seasonYear: number, t: Strings): string {
   const numeral = superBowlNumeral(seasonYear);
-  return numeral ? `Super Bowl ${numeral}` : "the Super Bowl";
+  return numeral ? `Super Bowl ${numeral}` : t.theSuperBowl;
 }

@@ -10,6 +10,7 @@ import { useTeamSchedule } from "../hooks/useTeamSchedule";
 import { scoresVersion } from "../lib/scoresVersion";
 import { useFavourite, useLocale, useStrings } from "../lib/useSettings";
 import type { Snapshot, TeamEntry, TeamScheduleGame } from "../lib/types";
+import { gameStatus } from "../lib/words";
 
 /**
  * One team's season, end to end — a view of its own, at `/team/<abbr>`.
@@ -129,8 +130,13 @@ function GameLine({
   onOpenGame: (id: string) => void;
 }) {
   const locale = useLocale();
+  const t = useStrings();
   const upcoming = game.result === null;
   const live = game.state === "in";
+  const full = team ? `${team.location} ${team.name}` : game.opponent;
+  /* What a phone's row has no room for: the longest names, and any name that
+     shares its row with a badge. Those say the team's own name, whole. */
+  const tight = full.length > 19 || (upcoming && Boolean(game.abroad || game.broadcast));
 
   return (
     <button
@@ -160,9 +166,10 @@ function GameLine({
       <TeamLogo abbr={game.opponent} size={21} accent={team?.accent} />
       {/* The name earns the width the first version left empty. */}
       <span className="min-w-0 flex-1 truncate font-display text-[14px] text-paper">
-        <span className="@max-[22rem]/season:hidden">
-          {team ? `${team.location} ${team.name}` : game.opponent}
-        </span>
+        <span className={tight ? "@max-[28rem]/season:hidden" : "@max-[22rem]/season:hidden"}>{full}</span>
+        {tight && (
+          <span className="hidden @min-[22rem]/season:@max-[28rem]/season:inline">{team?.name ?? game.opponent}</span>
+        )}
         <span className="mono-tabular hidden @max-[22rem]/season:inline">
           {game.opponent}
         </span>
@@ -172,7 +179,7 @@ function GameLine({
       {upcoming ? (
         <span className="mono-tabular shrink-0 text-right text-[11.5px] whitespace-nowrap text-mist">
           {live
-            ? game.statusDetail
+            ? gameStatus(game.statusDetail, t)
             : `${dayLabel(game.kickoff, locale)} · ${timeLabel(game.kickoff, locale)}`}
         </span>
       ) : (

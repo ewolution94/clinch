@@ -59,6 +59,8 @@ import { useRoute, type Route } from "./hooks/useRoute";
 import { DESKTOP_QUERY, useMediaQuery } from "./hooks/useMediaQuery";
 import { formatClock } from "./lib/format";
 import type { ConferenceId, ConferenceView } from "./lib/types";
+import { fill } from "./lib/strings";
+import { gameStatus, weekName } from "./lib/words";
 
 const NO_CONFERENCES: ConferenceView[] = [];
 
@@ -211,24 +213,24 @@ function Clinch() {
   useEffect(() => {
     const view =
       route === "playoffs"
-        ? "Playoff picture"
+        ? t.routePlayoffs
         : route === "bracket"
-          ? "Bracket"
+          ? t.routeBracket
           : route === "week"
-            ? "Schedule"
+            ? t.routeWeek
             : route === "team"
-              ? "Team schedule"
+              ? t.routeTeam
               : route === "stats"
-                ? "Stats"
+                ? t.routeStats
                 : route === "settings"
-                  ? "Settings"
-                  : "Standings";
+                  ? t.settings
+                  : t.routeStandings;
     document.title = snapshot
       ? snapshot.archived
         ? `${view} · ${snapshot.season.year} — Clinch`
-        : `${view} · ${snapshot.week.label} — Clinch`
+        : `${view} · ${weekName(snapshot.week.label, t)} — Clinch`
       : "Clinch";
-  }, [snapshot, route]);
+  }, [snapshot, route, t]);
 
   // Arriving on a `?game=` link opens the dialog before any tap could load it.
   useEffect(() => {
@@ -328,7 +330,7 @@ function Clinch() {
                     <WeekGames
                       games={snapshot.games}
                       teams={teams}
-                      label={snapshot.week.label}
+                      label={weekName(snapshot.week.label, t)}
                       onOpenGame={onOpenGame}
                     />
                 {live && (
@@ -406,11 +408,7 @@ function Clinch() {
                     {snapshot.season.type === 2 &&
                       snapshot.week.number <= 4 && (
                         <p className="rounded-xl border border-line bg-ink/50 px-3.5 py-2.5 font-display text-[14.5px] leading-relaxed text-mist">
-                          It&apos;s {snapshot.week.label.toLowerCase()} of{" "}
-                          {snapshot.week.total} — nearly every team is still
-                          within a game of the cut, so the seeding below moves a
-                          lot each Sunday. It starts holding its shape around
-                          week 8.
+                          {fill(t.earlySeason, { n: snapshot.week.number, total: snapshot.week.total })}
                         </p>
                       )}
                   </>
@@ -423,14 +421,13 @@ function Clinch() {
                     {snapshot.archived ? (
                       <>
                         {snapshot.season.year} · {t.archive} ·{" "}
-                        {snapshot.season.label.toUpperCase()}
+                        {gameStatus(snapshot.season.label, t).toUpperCase()}
                       </>
                     ) : (
                       <>
                         {snapshot.season.label.toUpperCase()} ·{" "}
-                        {snapshot.week.label.toUpperCase()} OF{" "}
-                        {snapshot.week.total} · UPDATED{" "}
-                        {formatClock(snapshot.generatedAt, locale)}
+                        {fill(t.weekOf, { week: weekName(snapshot.week.label, t).toUpperCase(), total: snapshot.week.total })} ·{" "}
+                        {fill(t.updatedAt, { time: formatClock(snapshot.generatedAt, locale) })}
                       </>
                     )}
                   </p>

@@ -19,6 +19,8 @@ import type {
   GameTeamDetail,
   ScoringPlayDetail,
 } from "../lib/types";
+import { fill, type Strings } from "../lib/strings";
+import { gameStatus, statName } from "../lib/words";
 
 interface GameModalProps {
   /** The open game, or null when none is. */
@@ -100,6 +102,7 @@ function ScoringPlay({
 /* ------------------------------------------------------------- linescore */
 
 function Linescore({ detail }: { detail: GameDetail }) {
+  const t = useStrings();
   const [away, home] = detail.teams;
   const columns = Math.max(
     away.linescores.length,
@@ -121,7 +124,7 @@ function Linescore({ detail }: { detail: GameDetail }) {
       <thead>
         <tr>
           <th className="px-2 py-1.5 text-left font-mono text-[12px] tracking-[0.14em] text-mist">
-            TEAM
+            {t.team}
           </th>
           {Array.from({ length: columns }, (_, i) => (
             <th
@@ -177,11 +180,13 @@ function Linescore({ detail }: { detail: GameDetail }) {
 /* ---------------------------------------------------------------- header */
 
 function Header({ detail }: { detail: GameDetail }) {
+  const t = useStrings();
   const locale = useLocale();
   const [away, home] = detail.teams;
   const live = detail.state === "in";
   // "8:24 - 3rd" while the clock runs. "Halftime" and "End of 1st" say it all.
-  const quarter = detail.statusDetail.split(" - ")[1];
+  const status = gameStatus(detail.statusDetail, t);
+  const quarter = status.split(" - ")[1];
 
   const side = (team: GameTeamDetail, align: "left" | "right") => {
     const other = team === away ? home : away;
@@ -246,7 +251,7 @@ function Header({ detail }: { detail: GameDetail }) {
       />
 
       <p className="relative flex h-8 items-center pr-12 font-mono text-[12px] tracking-[0.18em] text-mist uppercase">
-        {whereLabel(detail, locale)}
+        {whereLabel(detail, locale, t)}
       </p>
 
       <div className="relative mt-2 flex items-start gap-3">
@@ -258,13 +263,13 @@ function Header({ detail }: { detail: GameDetail }) {
           {live ? (
             <span className="flex items-center gap-1.5 rounded-full border border-live/35 bg-live/10 px-2 py-1 font-mono text-[12px] tracking-[0.14em] text-live">
               <span className="animate-live-dot h-1.5 w-1.5 rounded-full bg-live" />
-              {quarter ? `${detail.clock} · ${quarter}` : detail.statusDetail}
+              {quarter ? `${detail.clock} · ${quarter}` : status}
             </span>
           ) : (
             <span className="rounded-full border border-line bg-abyss-2/70 px-2.5 py-1 text-center font-mono text-[12px] tracking-[0.14em] text-mist">
               {detail.state === "pre"
                 ? formatKickoff(detail.kickoff, locale)
-                : detail.statusDetail}
+                : status}
             </span>
           )}
         </div>
@@ -375,6 +380,7 @@ function CalendarLinks({ gameId, lang }: { gameId: string; lang: Lang }) {
 }
 
 function Body({ detail }: { detail: GameDetail }) {
+  const t = useStrings();
   const locale = useLocale();
   const { lang } = useSettings().shown;
   const [away, home] = detail.teams;
@@ -385,19 +391,19 @@ function Body({ detail }: { detail: GameDetail }) {
   if (detail.state === "pre") {
     return (
       <div className="flex flex-col gap-4 px-4 py-4 sm:px-6">
-        <Section label="KICKOFF">
+        <Section label={t.kickoff}>
           <p className="font-display text-[15.5px] text-fog">
             {formatKickoff(detail.kickoff, locale)}
           </p>
           <CalendarLinks gameId={detail.id} lang={lang} />
         </Section>
         {detail.odds && (
-          <Section label="LINE">
+          <Section label={t.line}>
             <p className="mono-tabular text-[15.5px] text-fog">{detail.odds}</p>
           </Section>
         )}
         {detail.venue && (
-          <Section label="VENUE">
+          <Section label={t.venue}>
             <p className="font-display text-[15.5px] text-fog">
               {detail.venue.name}
               {venuePlace(detail.venue, lang)}
@@ -405,8 +411,7 @@ function Body({ detail }: { detail: GameDetail }) {
           </Section>
         )}
         <p className="font-display text-[14.5px] leading-relaxed text-mist">
-          Quarter scores, scoring plays and team numbers appear here once the
-          game kicks off.
+          {t.notKickedOff}
         </p>
       </div>
     );
@@ -415,11 +420,11 @@ function Body({ detail }: { detail: GameDetail }) {
   const periods = Array.from(new Set(detail.scoring.map((p) => p.period))).sort(
     (a, b) => a - b,
   );
-  const teamOf = (abbr: string) => detail.teams.find((t) => t.abbr === abbr);
+  const teamOf = (abbr: string) => detail.teams.find((team) => team.abbr === abbr);
 
   return (
     <div className="flex flex-col gap-3 px-4 py-4 sm:px-6">
-      <Section label="BY QUARTER">
+      <Section label={t.byQuarter}>
         <div
           ref={scroller}
           className="no-scrollbar overflow-x-auto"
@@ -433,8 +438,8 @@ function Body({ detail }: { detail: GameDetail }) {
 
       {periods.length > 0 && (
         <Disclosure
-          label="HOW IT WAS SCORED"
-          hint={`${detail.scoring.length} ${detail.scoring.length === 1 ? "SCORE" : "SCORES"}`}
+          label={t.howScored}
+          hint={detail.scoring.length === 1 ? t.scoreCountOne : fill(t.scoreCount, { n: detail.scoring.length })}
         >
           <div className="flex flex-col gap-3 pt-1">
             {periods.map((period) => {
@@ -468,7 +473,7 @@ function Body({ detail }: { detail: GameDetail }) {
       )}
 
       {away.leaders.length > 0 && (
-        <Disclosure label="STANDOUTS" hint="PASS · RUSH · REC">
+        <Disclosure label={t.standouts} hint="PASS · RUSH · REC">
           <div className="grid gap-3 pt-1 sm:grid-cols-2">
             {detail.teams.map((team) => (
               <div
@@ -501,7 +506,7 @@ function Body({ detail }: { detail: GameDetail }) {
       )}
 
       {away.stats.length > 0 && (
-        <Disclosure label="TEAM NUMBERS" hint={`${away.stats.length} STATS`}>
+        <Disclosure label={t.teamNumbers} hint={fill(t.statCount, { n: away.stats.length })}>
           <div className="flex flex-col divide-y divide-line-soft pt-1">
             {away.stats.map((stat, i) => (
               <div
@@ -512,7 +517,7 @@ function Body({ detail }: { detail: GameDetail }) {
                   {stat.value}
                 </span>
                 <span className="font-mono text-[12px] tracking-[0.12em] text-mist uppercase">
-                  {stat.label}
+                  {statName(stat.label, t)}
                 </span>
                 <span className="mono-tabular text-right text-[15.5px] font-semibold text-paper">
                   {home.stats[i]?.value ?? "—"}
@@ -528,7 +533,7 @@ function Body({ detail }: { detail: GameDetail }) {
           {detail.venue?.name}
           {detail.venue && venuePlace(detail.venue, lang)}
           {detail.attendance
-            ? ` · ${detail.attendance.toLocaleString(locale)} in attendance`
+            ? ` · ${fill(t.inAttendance, { n: detail.attendance.toLocaleString(locale) })}`
             : ""}
         </p>
       )}
@@ -672,13 +677,13 @@ const ROUNDS: Record<number, string> = {
  * this is the one thing it doesn't say. Football words stay English, the date
  * follows the reader's language.
  */
-function whereLabel(detail: GameDetail, locale: string | undefined): string {
+function whereLabel(detail: GameDetail, locale: string | undefined, t: Strings): string {
   const week =
     detail.seasonType === 3
       ? (ROUNDS[detail.week] ?? "Postseason")
       : detail.seasonType === 1
         ? "Preseason"
-        : `Week ${detail.week}`;
+        : `${t.weekWord} ${detail.week}`;
   const day = new Date(detail.kickoff).toLocaleDateString(locale, {
     weekday: "short",
     day: "numeric",
