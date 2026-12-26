@@ -33,6 +33,7 @@ export default {
     env: ({ data }) => ({ CLINCH_BROADCAST: 'off', ESPN_STATE: path.join(data, 'espn.json') }),
     health: '/api/snapshot',
   },
+  align: ['header > div', 'main'],
   pages: [
     { name: 'standings', path: '/', ready: 'main [data-game-id]' },
     { name: 'week', path: '/week/16', ready: 'main section [data-game-id]' },
