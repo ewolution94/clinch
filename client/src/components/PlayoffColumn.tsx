@@ -17,7 +17,7 @@ function SectionLabel({ children, hint }: { children: string; hint?: string }) {
         {children}
       </h3>
       {hint && (
-        <span className="font-mono text-[12px] tracking-[0.12em] text-mist opacity-70">
+        <span className="font-mono text-[12px] tracking-[0.12em] text-mist">
           {hint}
         </span>
       )}
@@ -66,7 +66,7 @@ export const PlayoffColumn = memo(function PlayoffColumn({
       {/* The cut line is the whole point of the page — make it a real object. */}
       <div className="flex items-center gap-3 px-1 py-1">
         <span className="h-px flex-1 bg-gradient-to-r from-transparent via-live/50 to-live/50" />
-        <span className="font-mono text-[12px] tracking-[0.2em] text-live/80">
+        <span className="font-mono text-[12px] tracking-[0.2em] text-live">
           {t.cutLine}
         </span>
         <span className="h-px flex-1 bg-gradient-to-l from-transparent via-live/50 to-live/50" />
@@ -94,7 +94,7 @@ export const PlayoffColumn = memo(function PlayoffColumn({
             {eliminated.map((team) => (
               <span
                 key={team.abbr}
-                className="flex items-center gap-1.5 rounded-lg border border-line-soft bg-abyss-2/60 px-2 py-1.5 opacity-55 transition-opacity hover:opacity-90"
+                className="flex items-center gap-1.5 rounded-lg border border-line-soft bg-abyss-2/60 px-2 py-1.5"
                 title={`${team.location} ${team.name} — ${t[STATUS_META[team.status].labelKey]}`}
               >
                 <TeamLogo abbr={team.abbr} size={18} accent={team.accent} />

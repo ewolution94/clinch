@@ -8,6 +8,12 @@
   },
   "notices": [
     {
+      "note": "Records and scores in the bracket are easy to read now, also beside your own picks.",
+      "title": { "en": "A bracket that's easy to read", "de": "Das Bracket liest sich leichter" },
+      "body": { "de": "„TIPP“ verdeckt keine Bilanz mehr, ausgeschiedene Teams sind gut lesbar, und der Pfeil zum Spiel ist leichter zu treffen." },
+      "href": "/bracket"
+    },
+    {
       "note": "Your bracket picks stay on this device now, and two open tabs share them.",
       "title": { "en": "Your bracket picks stay", "de": "Deine Playoff-Tipps bleiben" },
       "body": { "de": "Deine Tipps im Playoff-Bracket bleiben jetzt auf diesem Gerät gespeichert, auch in zwei offenen Tabs." },

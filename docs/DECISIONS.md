@@ -93,6 +93,9 @@ short. For what the app does and how it's built, see `README.md`.
 - **Bracket picks live in `clinch-picks-v1`, by season** (2026-12-26). They used to go with
   the page. Each pick re-reads the stored ones and adds itself, so two tabs build one
   bracket. A pick whose pairing has moved on shows nothing and doesn't count as one.
+- **On a bracket card, out is said by the mark and the grey, not by faint text** (2026-12-26).
+  Losers keep readable names and scores (4.5:1); only the logo dims. The PICK badge sits on
+  the line between the two teams, the only strip where it covers nothing.
 - **ESPN's words are translated where they're shown, never where they arrive**
   (`lib/words.ts`): week addresses and the live clock are read from the English. The
   football terms stay English in German too; `tests/e2e` looks for anything else.

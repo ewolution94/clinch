@@ -51,23 +51,32 @@ export function loadPicks(store: Store | null, season: number): Picks {
   return readAll(store)[season] ?? {};
 }
 
-function save(store: Store | null, season: number, picks: Picks): void {
+/** Stores whose last write failed: the page holds more than they do. */
+const behind = new WeakSet<Store>();
+
+function save(store: Store | null, season: number, picks: Picks): boolean {
+  if (!store) return false;
   const all = readAll(store);
   if (Object.keys(picks).length) all[season] = picks;
   else delete all[season];
   try {
-    if (Object.keys(all).length) store?.setItem(PICKS_KEY, JSON.stringify(all));
-    else store?.removeItem(PICKS_KEY);
+    if (Object.keys(all).length) store.setItem(PICKS_KEY, JSON.stringify(all));
+    else store.removeItem(PICKS_KEY);
+    behind.delete(store);
+    return true;
   } catch {
     // Storage full or blocked: the picks last as long as the page.
+    behind.add(store);
+    return false;
   }
 }
 
-/** One more pick. `shown` stands in where the device keeps nothing. */
+/** One more pick, on top of what the device holds: a pick cleared in another tab stays cleared.
+    `shown` counts only where the device keeps nothing, or missed the last write. */
 export function addPick(store: Store | null, season: number, shown: Picks, matchId: string, abbr: string): Picks {
-  const next = { ...shown, ...loadPicks(store, season), [matchId]: abbr };
-  save(store, season, next);
-  return next;
+  const ahead = store !== null && behind.has(store) ? shown : {};
+  const next = { ...ahead, ...loadPicks(store, season), [matchId]: abbr };
+  return save(store, season, next) ? next : { ...shown, [matchId]: abbr };
 }
 
 export function clearPicks(store: Store | null, season: number): void {

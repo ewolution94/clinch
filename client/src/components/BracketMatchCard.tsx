@@ -56,7 +56,7 @@ function Side({
           mirrored && "flex-row-reverse",
         )}
       >
-        <span className="truncate font-mono text-[10.5px] tracking-[0.08em] whitespace-nowrap text-mist/55 uppercase">
+        <span className="truncate font-mono text-[10.5px] tracking-[0.08em] whitespace-nowrap text-mist uppercase">
           {source ? t[source] : t.tbd}
         </span>
       </div>
@@ -77,11 +77,11 @@ function Side({
            corner — which is exactly where this row puts its score. Without a
            reserved gutter the button sits on top of the number, and a played
            wild card game reads "30" as "3". */
-        reserveCorner && "pr-7",
+        reserveCorner && "pr-9",
         won
           ? "text-paper"
           : lost
-            ? "text-mist opacity-55"
+            ? "text-mist"
             : "text-fog hover:text-paper",
       )}
       style={
@@ -108,7 +108,13 @@ function Side({
       >
         {team.seed}
       </span>
-      <TeamLogo abbr={team.abbr} size={large ? 26 : 20} accent={team.accent} />
+      {/* Out is said by the mark and the grey, never by text too faint to read. */}
+      <TeamLogo
+        abbr={team.abbr}
+        size={large ? 26 : 20}
+        accent={team.accent}
+        className={lost ? "opacity-55" : undefined}
+      />
       <span
         className={clsx(
           "flex min-w-0 flex-1 items-baseline gap-2",
@@ -130,7 +136,7 @@ function Side({
         )}
         {/* Desktop bracket columns are ~140px; a phone's are full width. Only
             the wide ones have room for a name next to the abbreviation. */}
-        <span className="hidden truncate font-display text-[15.5px] opacity-85 @[260px]/match:inline">
+        <span className={clsx("hidden truncate font-display text-[15.5px] @[260px]/match:inline", !lost && "opacity-85")}>
           {team.name}
         </span>
       </span>
@@ -138,7 +144,7 @@ function Side({
         className={clsx(
           "mono-tabular shrink-0 whitespace-nowrap",
           large ? "text-[14.5px]" : "text-[14px]",
-          score !== null ? "font-bold" : "opacity-70",
+          score !== null ? "font-bold" : "text-mist",
         )}
       >
         {score !== null ? score : team.record}
@@ -180,14 +186,25 @@ export function BracketMatchCard({
           data-game-id={match.gameId}
           aria-label={t.gameDetail}
           title={t.gameDetail}
-          className="absolute right-1 bottom-1 z-10 flex h-5 w-5 items-center justify-center rounded-md border border-line bg-abyss/80 font-mono text-[12px] text-mist transition-colors hover:border-fog/40 hover:text-paper"
+          className={clsx(
+            "group/open absolute right-0 bottom-0 z-10 flex w-9 items-center justify-center font-mono text-[13px] text-mist transition-colors hover:text-paper",
+            size === "lg" ? "h-12" : "h-9",
+          )}
         >
-          ↗
+          {/* The whole corner takes the tap; the chip stays small. */}
+          <span className="flex h-6 w-6 items-center justify-center rounded-md border border-line bg-abyss/80 transition-colors group-hover/open:border-fog/40">
+            ↗
+          </span>
         </button>
       )}
       {match.decidedBy === "pick" && (
         <span
-          className="absolute top-0 right-0 z-10 rounded-bl-md bg-brand/18 px-1.5 py-0.5 font-mono text-[10.5px] tracking-[0.14em] text-brand"
+          /* On the line between the two teams, the only strip of the card with nothing in it: in the
+             corner it sat over a record. At the records' end, clear of both. */
+          className={clsx(
+            "pointer-events-none absolute top-1/2 z-10 -translate-y-1/2 rounded-md border border-brand/45 bg-ink px-1.5 py-[2px] font-mono text-[10.5px] leading-none tracking-[0.14em] text-brand",
+            mirrored ? "left-2" : "right-2",
+          )}
           title={t.pickHint}
         >
           {t.pick}

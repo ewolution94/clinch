@@ -40,7 +40,7 @@ function Contender({
   if (!team) {
     return (
       <div className="flex h-[60px] items-center justify-center rounded-xl border border-dashed border-line/70">
-        <span className="font-mono text-[12px] tracking-[0.14em] text-mist/60 uppercase">
+        <span className="font-mono text-[12px] tracking-[0.14em] text-mist uppercase">
           {t[source || (label === "AFC" ? "sourceAfc" : "sourceNfc")]}
         </span>
       </div>
@@ -59,7 +59,7 @@ function Contender({
         won
           ? "border-gold/50"
           : decided
-            ? "border-line opacity-55"
+            ? "border-line"
             : "border-line hover:border-fog/30",
       )}
       style={{
@@ -71,6 +71,7 @@ function Contender({
         abbr={team.abbr}
         size={compact ? 34 : 36}
         accent={team.accent}
+        className={decided && !won ? "opacity-55" : undefined}
       />
       {/* Stacked rather than name-beside-record: this column is the narrowest
           part of the bracket, and a side-by-side layout collides here. */}
@@ -79,14 +80,19 @@ function Contender({
           {label}
         </span>
         <span className="flex w-full min-w-0 items-center gap-1.5">
-          <span className="truncate font-display text-[16.5px] font-semibold text-paper">
+          <span
+            className={clsx(
+              "truncate font-display text-[16.5px] font-semibold",
+              decided && !won ? "text-mist" : "text-paper",
+            )}
+          >
             {team.name}
           </span>
           {team.abbr === favourite && (
             <FavouriteStar accent={team.accent} size={13} />
           )}
         </span>
-        <span className="mono-tabular text-[13px] whitespace-nowrap text-fog opacity-80">
+        <span className="mono-tabular text-[13px] whitespace-nowrap text-fog">
           {score !== null ? fill(t.points, { n: score }) : team.record}
         </span>
       </span>

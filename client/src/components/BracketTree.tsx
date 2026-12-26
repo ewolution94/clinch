@@ -42,7 +42,7 @@ function RoundLabel({
     <span
       className={clsx(
         "block text-center font-mono text-[12px] tracking-[0.18em]",
-        muted ? "text-mist/60" : "text-mist",
+        muted ? "text-mist" : "text-fog",
       )}
     >
       {children}

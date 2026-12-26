@@ -69,6 +69,21 @@ export default {
   }),
 
   tests: {
+    'the badge on a picked matchup covers no record, on either side': async (t) => {
+      for (const size of [t.PHONE, t.DESK]) {
+        const page = await t.page({ ...size, storage: { [PICKS]: JSON.stringify({ 2026: { 'AFC-WC1': 'KC', 'NFC-WC1': 'SEA' } }) } });
+        await t.open(page, { path: '/bracket', ready: 'main h2' });
+        for (const side of await page.locator('main button[aria-pressed]:visible').all()) if ((await side.getAttribute('aria-pressed')) === 'false') { await side.click(); break; }
+        await page.locator('[title="Your prediction, not a result"]:visible').first().waitFor();
+        const hit = await page.evaluate(() => {
+          const over = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const glyphs = (el) => { const r = document.createRange(); r.selectNodeContents(el); const b = r.getBoundingClientRect(); const pad = b.height * 0.22; return { left: b.left, right: b.right, top: b.top + pad, bottom: b.bottom - pad }; };
+          return [...document.querySelectorAll('[title="Your prediction, not a result"]')].filter((e) => e.offsetWidth).flatMap((badge) =>
+            [...badge.parentElement.querySelectorAll('button[aria-pressed] > span')].filter((e) => e.textContent.trim() && over(badge.getBoundingClientRect(), glyphs(e))).map((e) => e.textContent));
+        });
+        assert.deepEqual(hit, []);
+      }
+    },
     'a game opens, shows its quarters, and Back closes it': async (t) => {
       const page = await t.page(t.PHONE);
       await t.open(page, { path: '/', ready: 'main [data-game-id]' });

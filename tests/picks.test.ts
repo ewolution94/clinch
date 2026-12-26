@@ -38,6 +38,27 @@ describe("bracket picks on this device", () => {
     }
   });
 
+  it("doesn't bring back what another tab cleared", () => {
+    const store = memory();
+    const shown = addPick(store, 2026, {}, "AFC-WC1", "KC");
+    clearPicks(store, 2026); // in the other tab; this one hasn't heard yet
+    assert.deepEqual(addPick(store, 2026, shown, "SB", "SEA"), { SB: "SEA" });
+  });
+
+  it("keeps the picks a full storage missed until it takes them again", () => {
+    const store = memory();
+    const write = store.setItem;
+    store.setItem = () => {
+      throw new Error("full");
+    };
+    const shown = addPick(store, 2026, {}, "AFC-WC1", "KC");
+    const more = addPick(store, 2026, shown, "NFC-WC1", "SEA");
+    assert.deepEqual(more, { "AFC-WC1": "KC", "NFC-WC1": "SEA" });
+    store.setItem = write;
+    addPick(store, 2026, more, "SB", "KC");
+    assert.deepEqual(loadPicks(store, 2026), { ...more, SB: "KC" });
+  });
+
   it("works for as long as the page lives where storage is refused", () => {
     const first = addPick(null, 2026, {}, "SB", "KC");
     assert.deepEqual(addPick(null, 2026, first, "AFC-CF", "KC"), { SB: "KC", "AFC-CF": "KC" });
